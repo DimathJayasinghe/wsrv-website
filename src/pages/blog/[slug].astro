@@ -1,0 +1,49 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import ReleaseNotes from '../../components/ReleaseNotes.astro';
+import { loadReleases, loadPosts, formatDate } from '../../data/load-posts';
+import { releaseSlug } from '../../data/blog-posts';
+
+export async function getStaticPaths() {
+  const releases = (await loadReleases()).filter((r) => r.date);
+  const posts = (await loadPosts()).filter((p) => p.kind === 'release');
+  return releases.map((release) => {
+    const i = posts.findIndex((p) => p.slug === releaseSlug(release.version));
+    const link = (p?: (typeof posts)[number]) => (p ? { href: p.href, title: p.title } : undefined);
+    return { params: { slug: releaseSlug(release.version) }, props: { release, post: posts[i], newer: link(posts[i - 1]), older: link(posts[i + 1]) } };
+  });
+}
+const { release, post, newer, older } = Astro.props;
+---
+
+<Docs
+  title={post.title}
+  description={post.summary}
+  path={post.href}
+  headings={release.sections.map((s) => ({ depth: 2, slug: `${release.version}-${s.heading.toLowerCase()}`, text: s.heading }))}
+  eyebrow={`Release · ${formatDate(release.date!)}`}
+  sidebar={false}
+  prose={false}
+  prev={older}
+  next={newer}
+>
+  <div class="post">
+    <ReleaseNotes release={release} headingId />
+    <p class="post__more"><a href={`/changelog#${release.version}`}>See this release in the full changelog</a></p>
+  </div>
+</Docs>
+
+<style>
+  .post {
+    max-width: var(--prose-w);
+  }
+  .post__more {
+    margin-top: 32px;
+    font-size: 14px;
+  }
+  .post__more a {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

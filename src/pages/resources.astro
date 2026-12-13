@@ -1,0 +1,90 @@
+---
+import { Code } from 'astro:components';
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { release } from '../data/facts';
+import { repo, site } from '../data/site';
+
+const get = [
+  { t: 'Docker image', c: `docker pull ${release.image}`, d: `Also on Docker Hub as ${release.dockerHubImage}. Linux amd64 and arm64.` },
+  { t: 'PHP package', c: `composer require ${release.composer}`, d: 'PHP 8.2 or newer. The sidecar needs no extension.' },
+  { t: 'Linux binary', c: 'releases page', d: 'A checksummed wsrvd binary for Linux x86-64 and aarch64.', href: repo.releases },
+];
+const examples = [
+  { t: 'examples/docker', d: 'The Docker quickstart: wsrvd, a PHP worker and a browser page. Start here.' },
+  { t: 'examples/host-worker', d: 'A worker on your Mac or Windows PC, the daemon in Docker.' },
+  { t: 'examples/demo', d: 'A static browser page for the echo server, with no framework and no CDN.' },
+  { t: 'examples/echo_c', d: 'The reference consumer of the C ABI.' },
+];
+const verify = `cosign verify ${release.dockerHubImage}:${release.version} \\
+  --certificate-identity-regexp 'https://github.com/DimathJayasinghe/wsrv/\\.github/workflows/release\\.yml@refs/tags/v.*' \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com`;
+---
+
+<Page
+  title="Resources"
+  description="Where to get wsrv, how to verify a release, and the examples, decision records and brand kit."
+  path="/resources"
+  eyebrow="Resources"
+>
+  <section class="sec">
+    <h2>Get wsrv {release.version}</h2>
+    <ul class="cards">
+      {
+        get.map((g) => (
+          <li class="card">
+            <h3>{g.t}</h3>
+            {g.href ? <p><a class="u" href={g.href} rel="noopener">{g.c}</a></p> : <p><code>{g.c}</code></p>}
+            <p>{g.d}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>Verify a release</h2>
+    <p class="intro">Images are scanned before they are pushed, signed keyless and carry build provenance. With cosign 3 or newer:</p>
+    <div class="code-wrap"><Code code={verify} lang="sh" theme="github-dark-default" wrap /></div>
+    <p class="intro" style="margin-top:12px">Source: the evidence page of the wsrv repo (docs/EVIDENCE.md).</p>
+  </section>
+
+  <section class="sec">
+    <h2>Examples</h2>
+    <ul class="checks">
+      {examples.map((x) => <li><b><a class="u" href={repo.tree(x.t)} rel="noopener">{x.t}</a></b><span>{x.d}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>Read more</h2>
+    <ul class="cards">
+      <li><a class="card" href="/docs/adr"><h3>Decision records</h3><p>Every structural decision, with its context and consequences.</p><span class="go">Open <Icon name="arrow-right" size={13} /></span></a></li>
+      <li><a class="card" href="/learn"><h3>Engineering lessons</h3><p>The project documented as it was built.</p><span class="go">Open <Icon name="arrow-right" size={13} /></span></a></li>
+      <li><a class="card" href="/changelog"><h3>Changelog</h3><p>What changed in each release.</p><span class="go">Open <Icon name="arrow-right" size={13} /></span></a></li>
+      <li><a class="card" href="/brand"><h3>Brand kit</h3><p>Logos, colours and the rules for using them.</p><span class="go">Open <Icon name="arrow-right" size={13} /></span></a></li>
+      <li><a class="card" href={site.repoUrl} rel="noopener"><h3>Source</h3><p>The repository on GitHub.</p><span class="go">Open <Icon name="external" size={13} /></span></a></li>
+    </ul>
+  </section>
+</Page>
+
+<style is:global>
+  .page .code-wrap {
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+  }
+  .page .code-wrap pre,
+  .page .code-wrap code {
+    overflow-wrap: anywhere;
+  }
+  .page .code-wrap pre {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--code-bg) !important;
+    font: 13.5px/1.7 var(--mono);
+  }
+</style>

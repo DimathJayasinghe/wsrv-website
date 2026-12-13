@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons')).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+  const link = (e?: (typeof lessons)[number]) => (e ? { href: `/learn/${e.id}`, title: e.data.title } : undefined);
+  return lessons.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: link(lessons[i - 1]), next: link(lessons[i + 1]) } }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<Docs
+  title={entry.data.title}
+  description={entry.data.description}
+  path={`/learn/${entry.id}`}
+  headings={headings}
+  source={entry.data.source}
+  eyebrow="Lesson"
+  sidebar={false}
+  prev={prev}
+  next={next}
+>
+  <Content />
+</Docs>

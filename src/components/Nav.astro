@@ -1,0 +1,171 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Search from './Search.astro';
+import { primaryNav, site } from '../data/site';
+
+interface Props {
+  /** overlay: transparent, absolute over the landing hero. bar: sticky with a hairline. */
+  variant?: 'overlay' | 'bar';
+}
+const { variant = 'bar' } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class={`nav nav--${variant}`} data-nav>
+  <div class="nav__left">
+    <a class="nav__logo" href="/" aria-label="wsrv home"><Logo variant="horizontal" height={45} /></a>
+    <nav class="nav__links" id="site-menu" aria-label="Primary">
+      {
+        primaryNav.map((l) => (
+          <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="nav__right">
+    <Search />
+    <a class="nav__gh" href={site.repoUrl} rel="noopener" aria-label="wsrv on GitHub"><Icon name="github" size={20} /></a>
+    <a class="btn nav__cta" href="/docs/getting-started">Get started</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-nav-toggle>
+      <Icon name="menu" size={22} class="i-open" />
+      <Icon name="x" size={22} class="i-close" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--nav-h);
+    padding: 0 var(--gutter);
+  }
+  .nav--overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  .nav--bar {
+    position: sticky;
+    top: 0;
+    background: rgba(0, 0, 0, 0.82);
+    border-bottom: 1px solid var(--hairline);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .nav__left {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    min-width: 0;
+  }
+  .nav__logo {
+    display: inline-flex;
+    flex: none;
+  }
+  .nav__links {
+    display: flex;
+    gap: 4px;
+  }
+  .nav__links a {
+    padding: 8px 14px;
+    border-radius: var(--r-md);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav__links a:hover,
+  .nav__links a[aria-current='page'] {
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .nav__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav__gh {
+    display: inline-flex;
+    padding: 8px;
+    border-radius: var(--r-md);
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+  .nav__gh:hover {
+    color: var(--fg);
+  }
+  .nav__toggle {
+    display: none;
+    padding: 8px;
+    border-radius: var(--r-md);
+    color: var(--fg);
+  }
+  .nav__toggle :global(.i-close) {
+    display: none;
+  }
+  [data-open] .nav__toggle :global(.i-open) {
+    display: none;
+  }
+  [data-open] .nav__toggle :global(.i-close) {
+    display: inline;
+  }
+
+  @media (max-width: 900px) {
+    .nav {
+      padding: 0 var(--gutter);
+    }
+    .nav--bar {
+      background: rgba(0, 0, 0, 0.96);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .nav__toggle {
+      display: inline-flex;
+    }
+    .nav__cta {
+      display: none;
+    }
+    .nav__links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px var(--gutter) 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+    }
+    [data-open] .nav__links {
+      display: flex;
+    }
+    .nav__links a {
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = nav?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  if (nav && toggle) {
+    const set = (open: boolean) => {
+      nav.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => set(!nav.hasAttribute('data-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') set(false);
+    });
+    nav.querySelectorAll('.nav__links a').forEach((a) => a.addEventListener('click', () => set(false)));
+  }
+</script>

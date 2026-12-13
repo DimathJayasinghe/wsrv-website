@@ -1,0 +1,58 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 1 && (
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        {items.map((h) => (
+          <li class={`d${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    font-size: 13px;
+  }
+  .toc h2 {
+    margin-bottom: 10px;
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--hairline);
+  }
+  .toc a {
+    display: block;
+    padding: 4px 0 4px 14px;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--faint);
+    line-height: 1.4;
+    transition: color 0.15s;
+  }
+  .toc .d3 a {
+    padding-left: 28px;
+  }
+  .toc a:hover {
+    color: var(--fg);
+  }
+  .toc a[aria-current='true'] {
+    color: var(--fg);
+    border-left-color: var(--amber);
+  }
+</style>

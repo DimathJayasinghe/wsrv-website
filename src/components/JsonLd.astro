@@ -1,0 +1,9 @@
+---
+import { jsonLdScript } from '../data/seo';
+
+interface Props {
+  data: Record<string, unknown>;
+}
+---
+
+<script type="application/ld+json" set:html={jsonLdScript(Astro.props.data)} />

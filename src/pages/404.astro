@@ -1,0 +1,24 @@
+---
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Page not found"
+  description="That page does not exist. It may have moved, or the link may be old."
+  heading="Page not found"
+  eyebrow="404"
+>
+  <p class="links">
+    <a class="btn" href="/">Home</a>
+    <a class="btn btn--outline" href="/docs">Documentation</a>
+    <a class="btn btn--outline" href="/docs/getting-started">Get started</a>
+  </p>
+</Page>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

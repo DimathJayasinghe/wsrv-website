@@ -1,0 +1,63 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { roadmap, statusLabel, type RoadmapStatus } from '../data/roadmap';
+import { repo } from '../data/site';
+
+const groups: RoadmapStatus[] = ['planned', 'later', 'help-wanted', 'not-planned'];
+const intro: Record<RoadmapStatus, string> = {
+  planned: 'The documents say these are planned.',
+  later: 'Named in the documents as not built yet.',
+  'help-wanted': 'Invitations from the contributing guide.',
+  'not-planned': 'Non-goals of the first version, stated in the project plan.',
+};
+---
+
+<Page
+  title="Roadmap"
+  description="What the wsrv documents say is planned, not built yet or out of scope, each with the file it comes from."
+  path="/roadmap"
+  eyebrow="Roadmap"
+>
+  <p class="callout">
+    This page is only what the project's own documents say, quoted, with the file each line comes from. There are no dates, because none of them gives one, and no promises beyond the words quoted.
+  </p>
+  {
+    groups.map((g) => (
+      <section class="sec">
+        <h2>{statusLabel[g]}</h2>
+        <p class="intro">{intro[g]}</p>
+        <ul class="cards cards--wide">
+          {roadmap
+            .filter((r) => r.status === g)
+            .map((r) => (
+              <li>
+                <div class="card">
+                  <h3>{r.title}</h3>
+                  <p class="q">{r.quote}</p>
+                  <a class="go" href={repo.blob(r.source)} rel="noopener">{r.source} <Icon name="external" size={12} /></a>
+                </div>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))
+  }
+</Page>
+
+<style is:global>
+  .page .cards--wide {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+  .page .card .q {
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    color: var(--text-2);
+    font-size: 14px;
+  }
+  @media (max-width: 420px) {
+    .page .cards--wide {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

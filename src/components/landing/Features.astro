@@ -1,0 +1,138 @@
+---
+// What you get, from the README's "What you get" list. Counts come from facts.ts.
+import Icon from '../Icon.astro';
+import { evidence } from '../../data/facts';
+
+const cards = [
+  {
+    t: 'A daemon that owns the sockets',
+    d: 'RFC 6455 and permessage-deflate, TLS, Origin checks on by default, per-IP and global limits, and a bound on every queue and buffer.',
+    href: '/docs/architecture',
+    wide: true,
+  },
+  {
+    t: 'Rooms and push',
+    d: 'A pub/sub broker and an HTTP publish endpoint, so a controller or a queue job can send to browsers without holding a connection.',
+    href: '/docs/getting-started#4-publish-from-anywhere',
+  },
+  {
+    t: 'PHP that stays PHP',
+    d: 'composer require wsrv/client on PHP 8.2 or newer. A worker that reconnects after a daemon restart, and a Publisher.',
+    href: '/docs/php',
+  },
+  {
+    t: 'Laravel Echo',
+    d: 'broadcast(), Broadcast::channel() and the stock pusher-js and laravel-echo against wsrv, with private and presence channels and whispers.',
+    href: '/docs/laravel-echo',
+  },
+  {
+    t: 'Operations built in',
+    d: 'Prometheus metrics, /healthz and /readyz, graceful shutdown, and a deployment guide for Docker, Compose, systemd, Kubernetes and reverse proxies.',
+    href: '/docs/deployment',
+  },
+  {
+    t: 'Tested hard',
+    d: `Autobahn|Testsuite (${evidence.autobahnCases.value} cases, ${evidence.autobahnFailed.value} failed, also over wss://), the whole suite under ASan, UBSan and TSan, and ${evidence.fuzzTargets.value} fuzz targets.`,
+    href: '/evidence',
+    wide: true,
+  },
+  {
+    t: 'A JavaScript client',
+    d: 'Reconnects with backoff and rejoins its rooms.',
+    href: '/docs/browser-client',
+  },
+];
+---
+
+<section class="feat container" id="features" aria-labelledby="feat-title">
+  <p class="eyebrow">What you get</p>
+  <h2 id="feat-title" class="section-h">Small to run. <span class="serif">Serious</span> underneath.</h2>
+  <ul class="feat__grid">
+    {
+      cards.map((c) => (
+        <li class={c.wide ? 'wide' : ''}>
+          <a href={c.href}>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+            <span class="feat__go">Read more <Icon name="arrow-right" size={14} /></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .feat {
+    padding-block: clamp(64px, 12vh, 140px);
+  }
+  .feat h2 :global(.serif) {
+    font-size: 1.08em;
+  }
+  .feat__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 48px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feat__grid .wide {
+    grid-column: span 2;
+  }
+  .feat__grid a {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-height: 200px;
+    padding: 28px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .feat__grid a:hover {
+    border-color: var(--border);
+    background: var(--card-2);
+  }
+  h3 {
+    color: var(--fg);
+    font: 600 20px/1.25 var(--display);
+    letter-spacing: -0.02em;
+  }
+  p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .feat__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    color: var(--faint);
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+  a:hover .feat__go {
+    color: var(--fg);
+  }
+  @media (max-width: 900px) {
+    .feat__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 620px) {
+    .feat__grid {
+      grid-template-columns: 1fr;
+    }
+    .feat__grid .wide {
+      grid-column: auto;
+    }
+    .feat__grid a {
+      min-height: 0;
+      padding: 22px;
+    }
+  }
+</style>

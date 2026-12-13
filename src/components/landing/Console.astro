@@ -1,0 +1,96 @@
+---
+// A 1024x620 illustration of what wsrv's metrics and logs can show. It is not a screenshot of a product
+// UI: wsrv ships metrics and logs, not a dashboard. Every figure comes from facts.ts; the caption says so.
+import { echo, fanout, memory, evidence, contenders, type Contender } from '../../data/facts';
+
+const nf = new Intl.NumberFormat('en-US');
+const kpis = [
+  { k: 'Echo, 512 connections', v: nf.format(echo.cpu4[512].wsrv!.mps), u: 'messages/s, 4 CPUs' },
+  { k: 'Broadcast to 5,000', v: `${fanout.cpu4[5000].wsrv.p50} ms`, u: 'median, to the last subscriber' },
+  { k: 'Idle connection', v: `${memory[10000].wsrv.perConnKiB} KiB`, u: 'each, at 10,000 connections' },
+  { k: 'Autobahn', v: `${evidence.autobahnCases.value}`, u: `cases passed, ${evidence.autobahnFailed.value} failed` },
+];
+const order: Contender[] = ['wsrv', 'workerman', 'swoole', 'reverb'];
+const mk = (label: string, value: (c: Contender) => number) => {
+  const max = Math.max(...order.map(value));
+  return { label, bars: order.map((c) => ({ c, label: contenders[c].label, v: value(c), w: (value(c) / max) * 100 })) };
+};
+const groups = [
+  mk('Broadcast to 1,000 subscribers, median ms', (c) => fanout.cpu4[1000][c].p50),
+  mk('Broadcast to 5,000 subscribers, median ms', (c) => fanout.cpu4[5000][c].p50),
+  mk('Idle connection at 10,000, KiB each', (c) => memory[10000][c].perConnKiB),
+];
+// Real events from docs/OPERATIONS.md and ADR 0037 (the log is one line per event: level, event, fields).
+const logs = [
+  { lvl: 'info', ev: 'listening', rest: '' },
+  { lvl: 'warn', ev: 'origin_refused', rest: 'conn=17' },
+  { lvl: 'warn', ev: 'ip_limit', rest: 'suppressed=412' },
+  { lvl: 'warn', ev: 'slow_consumer', rest: 'conn=17' },
+];
+const rooms = ['room.1', 'chat.general', 'orders.updates', 'presence.lobby'];
+---
+
+<div id="dashk" class="console liquid-glass" role="img" aria-label={`Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`}>
+  <aside class="c-side">
+    <div class="c-brand"><span class="c-dot"></span>wsrvd</div>
+    <ul>
+      <li class="on">Overview</li>
+      <li>Rooms</li>
+      <li>Connections</li>
+      <li>Metrics</li>
+      <li>Logs</li>
+    </ul>
+  </aside>
+  <div class="c-main">
+    <div class="c-head">
+      <b>Overview</b>
+      <span class="c-live"><span class="live-dot"></span>live</span>
+    </div>
+    <div class="c-kpis">
+      {
+        kpis.map((x) => (
+          <div class="c-card">
+            <span class="c-k">{x.k}</span>
+            <span class="c-v">{x.v}</span>
+            <span class="c-u">{x.u}</span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="c-row">
+      <div class="c-card c-chart">
+        <span class="c-k">Compared on 4 CPUs, lower is better</span>
+        {
+          groups.map((g) => (
+            <div class="c-group">
+              <span class="c-gl">{g.label}</span>
+              {g.bars.map((b) => (
+                <div class={`c-bar ${b.c === 'wsrv' ? 'is-wsrv' : ''}`}>
+                  <span class="c-bn">{b.label}</span>
+                  <span class="c-bt"><i style={`width:${b.w}%`}></i></span>
+                  <span class="c-bv">{b.v}</span>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <div class="c-col">
+        <div class="c-card c-rooms">
+          <span class="c-k">Rooms</span>
+          <ul>{rooms.map((r) => <li>{r}</li>)}</ul>
+        </div>
+        <div class="c-card c-log">
+          <span class="c-k">Log</span>
+          {
+            logs.map((l) => (
+              <p>
+                <span class={`c-l c-${l.lvl}`}>{l.lvl}</span> event={l.ev} {l.rest}
+              </p>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

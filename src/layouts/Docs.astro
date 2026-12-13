@@ -1,0 +1,107 @@
+---
+// Docs layout: sidebar | article | on-this-page. Used for synced docs, ADRs, lessons and blog posts.
+import '../styles/prose.css';
+import '../styles/docs.css';
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+import Toc from '../components/Toc.astro';
+import PrevNext from '../components/PrevNext.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { breadcrumbs } from '../data/seo';
+import { repo } from '../data/site';
+import { syncMeta } from '../data/sync-meta';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Route of this page, e.g. /docs/laravel */
+  path: string;
+  headings: { depth: number; slug: string; text: string }[];
+  /** Path of the source file in the wsrv repo; enables "Edit this page on GitHub". */
+  source?: string;
+  eyebrow?: string;
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+  /** Sidebar to show. Docs pages show the docs sidebar; lessons and posts hide it. */
+  sidebar?: boolean;
+  /** Wrap the slot in the .prose column (default). Set false for pages that lay out their own content. */
+  prose?: boolean;
+  /** Show the description under the title. Off for synced docs, whose first paragraph already says it. */
+  lede?: boolean;
+}
+const { title, description, path, headings, source, eyebrow, prev, next, sidebar = true, prose = true, lede = false } = Astro.props;
+---
+
+<Base title={title} description={description} path={path}>
+  <slot name="head" slot="head" />
+  <JsonLd
+    slot="head"
+    data={{
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs(path, title).map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        ...(c.path ? { item: new URL(c.path, Astro.site).href } : {}),
+      })),
+    }}
+  />
+  <Nav variant="bar" />
+  <div class={`docs ${sidebar ? '' : 'docs--nosidebar'}`} data-docs>
+    {
+      sidebar && (
+        <>
+          <button class="docs__menu" type="button" aria-expanded="false" aria-controls="docs-sidebar" data-docs-menu>
+            <Icon name="menu" size={18} /> Documentation menu
+          </button>
+          <aside id="docs-sidebar" class="docs__side" data-docs-side>
+            <DocsSidebar current={path} />
+          </aside>
+        </>
+      )
+    }
+    <main id="main" class="docs__main" data-pagefind-body>
+      <header class="docs__head">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {lede && description && <p class="docs__lede">{description}</p>}
+      </header>
+      {
+        prose ? (
+          <article class="prose">
+            <slot />
+          </article>
+        ) : (
+          <div class="docs__wide">
+            <slot />
+          </div>
+        )
+      }
+      <footer class="docs__foot">
+        {
+          source && (
+            <p>
+              <a href={repo.edit(source)} rel="noopener">
+                Edit this page on GitHub <Icon name="external" size={13} />
+              </a>
+              {syncMeta && <span> · synced from wsrv @ {syncMeta.commit.slice(0, 7)}</span>}
+            </p>
+          )
+        }
+        <PrevNext prev={prev} next={next} />
+      </footer>
+    </main>
+    <aside class="docs__toc" data-docs-toc data-pagefind-ignore>
+      <Toc headings={headings} />
+    </aside>
+  </div>
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/docs.ts';
+</script>

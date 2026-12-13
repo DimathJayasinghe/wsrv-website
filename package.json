@@ -1,0 +1,36 @@
+{
+  "name": "wsrv-website",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marketing and documentation website for wsrv, a WebSocket server for PHP with a C++ core.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "sync": "node scripts/sync-docs.mjs",
+    "build": "astro build && pagefind --site dist && node scripts/prune-pagefind.mjs",
+    "preview": "astro preview",
+    "test": "node --import ./scripts/ts-register.mjs --test \"scripts/**/*.test.mjs\" \"src/**/*.test.ts\"",
+    "check": "astro check && npm test && npm run build && node scripts/check-links.mjs dist",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^6.4.8",
+    "pagefind": "^1.6.0",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "vite": "^7"
+  }
+}

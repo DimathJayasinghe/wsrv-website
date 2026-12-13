@@ -1,0 +1,72 @@
+---
+import { getEntry, render } from 'astro:content';
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { repo, site } from '../data/site';
+
+const entry = (await getEntry('pages', 'contribute'))!;
+const { Content } = await render(entry);
+
+const ways = [
+  { t: 'Fix the docs', d: 'A missing example in docs/OPERATIONS.md, a typo, a clearer error message. Docs-only pull requests skip CI.', href: repo.blob('docs/OPERATIONS.md') },
+  { t: 'Write an edge-case test', d: 'Pick a row of docs/PROTOCOL_EDGE_CASES.md marked "later" and write its failing test first.', href: repo.blob('docs/PROTOCOL_EDGE_CASES.md') },
+  { t: 'Add a language binding', d: 'A second language over the C ABI. examples/echo_c is the reference consumer.', href: repo.tree('examples/echo_c') },
+  { t: 'Improve the tooling', d: 'A musl (Alpine) build in CI, or a macOS poller design note (an ADR first).', href: repo.tree('docs/adr') },
+  { t: 'Report a bug', d: 'A clear report with the steps to repeat it is a contribution. Open an issue before starting a fix so nobody duplicates it.', href: repo.issues },
+  { t: 'Rerun the benchmarks', d: 'The harness is in bench/compare. Numbers from other hardware are welcome and useful.', href: repo.tree('bench/compare') },
+];
+const verify = [
+  ['Laravel versions', 'The guides were tried by hand against Laravel 13, not in CI. Other versions are untested.'],
+  ['Other browsers', 'The Echo libraries were run in Chrome. Firefox and Safari were not.'],
+  ['A real Mac or PC', 'CI checks the PHP client on macOS and Windows against a stand-in for the daemon; the whole path through Docker Desktop was checked on Linux.'],
+  ['Longer fuzz runs', 'Five seconds per target per change is a smoke test; longer runs are by hand.'],
+  ['Other hardware', 'The benchmarks are one laptop, small messages, no TLS.'],
+];
+---
+
+<Page
+  title="Contribute"
+  description="Small, well-bounded ways to help wsrv, from fixing a doc to writing a test, and how a change gets merged."
+  path="/contribute"
+  eyebrow="Open source, Apache-2.0"
+>
+  <section class="sec">
+    <h2>Where to start</h2>
+    <p class="intro">
+      wsrv is a young project with one maintainer. The most useful contributions are small and well bounded: they need no deep knowledge of the core. Open an issue first so nobody duplicates your work.
+    </p>
+    <ul class="cards">
+      {
+        ways.map((w) => (
+          <li>
+            <a class="card" href={w.href} rel="noopener">
+              <h3>{w.t}</h3>
+              <p>{w.d}</p>
+              <span class="go">Open on GitHub <Icon name="external" size={13} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>Help verify</h2>
+    <p class="intro">The evidence page states what has not been checked. These are the gaps a second pair of hands can close.</p>
+    <ul class="checks">
+      {verify.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
+    </ul>
+    <div class="cta-row">
+      <a class="btn btn--outline" href="/evidence">Read the evidence</a>
+      <a class="btn btn--outline" href={repo.issues} rel="noopener">Report what you find</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>How a change gets merged</h2>
+    <div class="prose"><Content /></div>
+    <div class="cta-row">
+      <a class="btn btn--pill" href={site.repoUrl} rel="noopener"><Icon name="github" size={18} /> Open the repository</a>
+    </div>
+  </section>
+</Page>

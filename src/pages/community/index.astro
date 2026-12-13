@@ -1,0 +1,38 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { repo, site } from '../../data/site';
+
+const cards = [
+  { t: 'GitHub', d: 'The source, the releases and the project board.', href: site.repoUrl, ext: true },
+  { t: 'Issues', d: 'Bug reports, questions and design discussion. Open one before starting anything non-trivial.', href: repo.issues, ext: true },
+  { t: 'Contribute', d: 'Where to start, how a change is merged and what every pull request checks.', href: '/contribute' },
+  { t: 'Code of conduct', d: 'How people are expected to treat each other here.', href: '/community/code-of-conduct' },
+  { t: 'Governance', d: 'Roles and how decisions are made. The repo marks this document as a draft.', href: '/community/governance' },
+  { t: 'Security reports', d: 'How to report a vulnerability, and what to expect.', href: '/community/security' },
+];
+---
+
+<Page
+  title="Community"
+  description="Where to ask, report, contribute and read the rules. wsrv is open source under the Apache License 2.0."
+  path="/community"
+  eyebrow="Community"
+>
+  <ul class="cards">
+    {
+      cards.map((c) => (
+        <li>
+          <a class="card" href={c.href} rel={c.ext ? 'noopener' : undefined}>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+            <span class="go">Open <Icon name={c.ext ? 'external' : 'arrow-right'} size={13} /></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="callout" style="margin-top:32px">
+    There is no chat server or forum yet. Questions and ideas go in the GitHub issues, where they stay searchable.
+  </p>
+</Page>

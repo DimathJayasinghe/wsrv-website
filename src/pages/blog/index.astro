@@ -1,0 +1,67 @@
+---
+import Page from '../../layouts/Page.astro';
+import { loadPosts, formatDate } from '../../data/load-posts';
+
+const posts = await loadPosts();
+const kindLabel = { release: 'Release', engineering: 'Engineering' } as const;
+---
+
+<Page
+  title="Blog"
+  description="Release notes for every wsrv version, and a few engineering lessons from building it."
+  path="/blog"
+  eyebrow="Blog"
+>
+  <ol class="posts">
+    {
+      posts.map((p) => (
+        <li>
+          <a href={p.href}>
+            <span class="posts__meta"><span>{kindLabel[p.kind]}</span><time datetime={p.date}>{formatDate(p.date)}</time></span>
+            <span class="posts__t">{p.title}</span>
+            <span class="posts__s">{p.summary}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="callout" style="margin-top:32px">
+    Posts are derived from the project's own changelog and lessons: nothing here is written for the site. Follow along with the <a href="/rss.xml">RSS feed</a>.
+  </p>
+</Page>
+
+<style>
+  .posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+  .posts a {
+    display: grid;
+    gap: 6px;
+    padding: 24px 4px;
+    border-bottom: 1px solid var(--hairline);
+    transition: background 0.15s;
+  }
+  .posts a:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .posts__meta {
+    display: flex;
+    gap: 12px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  .posts__t {
+    color: var(--fg);
+    font: 600 22px/1.25 var(--display);
+    letter-spacing: -0.025em;
+  }
+  .posts__s {
+    max-width: 70ch;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+</style>

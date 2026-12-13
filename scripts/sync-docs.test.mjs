@@ -1,0 +1,122 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { titleFrom, descriptionFrom, slugForLesson, main, SyncError } from './sync-docs.mjs';
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'wsrv-sync-'));
+const write = (root, rel, text) => {
+  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+  fs.writeFileSync(path.join(root, rel), text);
+};
+
+test('titleFrom takes the first heading as plain text and removes it from the body', () => {
+  const r = titleFrom('# Using `wsrv` from Laravel\n\nReal-time rooms.\n\n## Install\n');
+  assert.equal(r.title, 'Using wsrv from Laravel');
+  assert.equal(r.body, 'Real-time rooms.\n\n## Install\n');
+});
+
+test('titleFrom does not take a # comment inside a fenced block after the title', () => {
+  const r = titleFrom('# Real\n\n```sh\n# a comment\n```\n');
+  assert.equal(r.title, 'Real');
+  assert.ok(r.body.includes('# a comment'));
+});
+
+test('titleFrom drops an HTML-only preamble (the logo block of a README)', () => {
+  const md = '<p align="center">\n  <picture>\n    <img src="x">\n  </picture>\n</p>\n\n# Client\n\nText\n';
+  const r = titleFrom(md);
+  assert.equal(r.title, 'Client');
+  assert.equal(r.body, 'Text\n');
+});
+
+test('titleFrom refuses a file with no heading', () => {
+  assert.throws(() => titleFrom('just text\n'), /no # heading/);
+});
+
+test('descriptionFrom is the first plain paragraph, stripped of markdown and cut at 200 characters', () => {
+  const body = [
+    '> Status: stable.',
+    '',
+    '| a | b |',
+    '|---|---|',
+    '',
+    '```sh',
+    'x',
+    '```',
+    '',
+    'A **bold** claim with a [link](../X.md) and `code`.',
+    '',
+    'Second paragraph.',
+  ].join('\n');
+  assert.equal(descriptionFrom(body), 'A bold claim with a link and code.');
+  const long = 'word '.repeat(80);
+  const d = descriptionFrom(long);
+  assert.ok(d.length <= 200, `length ${d.length}`);
+  assert.ok(d.endsWith('…'));
+});
+
+test('descriptionFrom reads the text directly under a heading, with no blank line between them', () => {
+  const adr = ['- Status: Proposed', '- Date: 2026-10-24', '', '## Context', 'Goal: PHP and many other languages use one core.', '', '## Decision'].join('\n');
+  assert.equal(descriptionFrom(adr), 'Goal: PHP and many other languages use one core.');
+  const lesson = ['## Goal', 'After this lesson you can explain why the PHP package has no WebSocket code.', '', '## 1. The problem'].join('\n');
+  assert.equal(descriptionFrom(lesson), 'After this lesson you can explain why the PHP package has no WebSocket code.');
+  assert.equal(descriptionFrom('## Only a heading\n\n- a list'), '');
+});
+
+test('slugForLesson keeps the number and the name, drops .md', () => {
+  assert.equal(
+    slugForLesson('docs/learning/49-a-wake-up-per-message-and-how-to-find-it.md'),
+    '49-a-wake-up-per-message-and-how-to-find-it',
+  );
+});
+
+const map = [
+  { src: 'docs/GETTING_STARTED.md', collection: 'docs', slug: 'getting-started' },
+  { src: 'docs/LARAVEL.md', collection: 'docs', slug: 'laravel' },
+];
+
+test('a missing source file stops the sync, names the file and leaves the output untouched', async () => {
+  const repo = tmp();
+  const site = tmp();
+  write(repo, 'docs/GETTING_STARTED.md', '# Start\n\nHello.\n');
+  write(site, 'src/content/docs/old.md', 'old');
+  await assert.rejects(main({ repo, siteRoot: site, map }), (e) => {
+    assert.ok(e instanceof SyncError);
+    assert.match(e.message, /docs\/LARAVEL\.md/);
+    return true;
+  });
+  assert.equal(fs.readFileSync(path.join(site, 'src/content/docs/old.md'), 'utf8'), 'old');
+});
+
+test('an unresolvable link stops the sync with file and line and leaves the output untouched', async () => {
+  const repo = tmp();
+  const site = tmp();
+  write(repo, 'docs/GETTING_STARTED.md', '# Start\n\nSee [gone](../nope.md).\n');
+  write(repo, 'docs/LARAVEL.md', '# Laravel\n\nText.\n');
+  write(site, 'src/content/docs/old.md', 'old');
+  await assert.rejects(main({ repo, siteRoot: site, map }), (e) => {
+    assert.ok(e instanceof SyncError);
+    assert.match(e.message, /docs\/GETTING_STARTED\.md:\d+/);
+    assert.match(e.message, /\.\.\/nope\.md/);
+    return true;
+  });
+  assert.ok(fs.existsSync(path.join(site, 'src/content/docs/old.md')));
+});
+
+test('a good sync writes frontmatter, a banner and rewritten links, and records counts', async () => {
+  const repo = tmp();
+  const site = tmp();
+  write(repo, 'docs/GETTING_STARTED.md', '# Getting started with wsrv\n\nSee [the guide](LARAVEL.md#install).\n');
+  write(repo, 'docs/LARAVEL.md', '# Using wsrv from Laravel\n\nText.\n');
+  const result = await main({ repo, siteRoot: site, map });
+  const out = fs.readFileSync(path.join(site, 'src/content/docs/getting-started.md'), 'utf8');
+  assert.match(out, /^---\ntitle: "Getting started with wsrv"\n/);
+  assert.match(out, /source: "docs\/GETTING_STARTED\.md"/);
+  assert.match(out, /generated by scripts\/sync-docs\.mjs/);
+  assert.match(out, /\[the guide\]\(\/docs\/laravel#install\)/);
+  assert.ok(!out.includes('# Getting started with wsrv\n\nSee'), 'the H1 is removed from the body');
+  const meta = JSON.parse(fs.readFileSync(path.join(site, 'src/data/sync-meta.json'), 'utf8'));
+  assert.equal(meta.counts.docs, 2);
+  assert.equal(result.written, 2);
+});

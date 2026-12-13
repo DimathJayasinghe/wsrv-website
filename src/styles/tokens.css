@@ -1,0 +1,62 @@
+/* Design tokens: the only place a colour, size or timing scale is defined.
+   Mirrored in docs/DESIGN_SYSTEM.md; change both together. Dark only (ADR 0006). */
+:root {
+  color-scheme: dark;
+
+  /* colour */
+  --bg: #000000;
+  --fg: #ffffff;
+  --muted: #a6a6a6;
+  --faint: #8a8a8a; /* smallest readable text; AA on --bg */
+  --dim: #595959; /* decoration only: fails AA for text */
+  --card: #0d0d0d;
+  --card-2: #141414;
+  --border: #333333;
+  --border-strong: #555555; /* hovered outlines */
+  --text-2: #cfcfcf; /* body text on cards and callouts */
+  --prose: #d4d4d4; /* long-form body text */
+  --hairline: rgba(255, 255, 255, 0.08);
+  --subtitle: #f0f2f5;
+  --amber: #ffb020; /* "live" or "current", nothing else (ADR 0008) */
+  --code-bg: #0a0a0a;
+
+  /* type */
+  --sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: 'Inter Tight', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* radius */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 999px;
+
+  /* spacing (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* layout */
+  --gutter: 32px;
+  --nav-h: 72px;
+  --content-w: 1200px;
+  --prose-w: 72ch;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 16px;
+    --nav-h: 64px;
+  }
+}

@@ -1,0 +1,56 @@
+---
+// Hero: pinned background stage, copy, and the floating console. Spec: Sightline structure (design spec 5.3).
+// The glow (.fallback) is always there; the video is optional and gated in landing.ts (ADR 0004).
+import Icon from '../Icon.astro';
+import Console from './Console.astro';
+import { release, benchRun } from '../../data/facts';
+import { site } from '../../data/site';
+
+const video = site.heroVideo;
+---
+
+<section id="hero" aria-labelledby="hero-title">
+  <div class="bg" aria-hidden="true">
+    <div class="pin">
+      <div class="vframe">
+        <div class="fallback"></div>
+        {video && <div id="video-slot" data-webm={video.webm} data-mp4={video.mp4} data-poster={video.poster} />}
+      </div>
+      <div class="shade"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div id="copy">
+      <a class="tag liquid-glass in" style="--t:0.1s" href={`/changelog#${release.version}`}>
+        <span class="tag__new">New</span>
+        <span class="tag__text"><span class="live-dot" aria-hidden="true"></span>wsrv {release.version} is out</span>
+        <Icon name="arrow-right" size={14} />
+      </a>
+      <h1 id="hero-title" class="in" style="--t:0.2s;--y:28px">
+        Thousands of sockets.<br />One small <span class="serif">daemon.</span>
+      </h1>
+      <p class="sub in" style="--t:0.35s">wsrv holds your WebSocket connections in a C++ daemon, so your PHP stays plain PHP.</p>
+      <div class="cta in" style="--t:0.5s">
+        <a class="btn btn--pill" href="/docs/getting-started">Get started <Icon name="arrow-right" size={16} /></a>
+        <a class="btn btn--pill btn--glass liquid-glass" href="#quickstart">Run it with Docker</a>
+      </div>
+      <ul class="meta in" style="--t:0.65s" aria-label="At a glance">
+        <li>Apache-2.0</li>
+        <li>PHP 8.2+</li>
+        <li>Linux x86-64 and arm64</li>
+      </ul>
+    </div>
+
+    <div id="dashwrap">
+      <div class="dash-in in" style="--t:0.8s;--y:40px">
+        <Console />
+      </div>
+      <p class="c-caption in" style="--t:1s">
+        Illustration, not a product screenshot: wsrv ships metrics and logs, not a dashboard. Figures are from the benchmark run of {benchRun.asOf} (one laptop).
+      </p>
+    </div>
+  </div>
+
+  <div class="fade" aria-hidden="true"></div>
+</section>

@@ -1,0 +1,99 @@
+---
+import { getEntry, render } from 'astro:content';
+import Docs from '../layouts/Docs.astro';
+import { evidence } from '../data/facts';
+
+const entry = (await getEntry('pages', 'evidence'))!;
+const { Content, headings } = await render(entry);
+
+const tiles = [
+  { e: evidence.autobahnCases, v: String(evidence.autobahnCases.value), l: `Autobahn cases passed, ${evidence.autobahnFailed.value} failed` },
+  { e: evidence.fuzzTargets, v: String(evidence.fuzzTargets.value), l: 'libFuzzer targets' },
+  { e: evidence.limitsEnforced, v: String(evidence.limitsEnforced.value), l: 'limits enforced' },
+  { e: evidence.lineCoveragePct, v: `${evidence.lineCoveragePct.value}%`, l: 'line coverage' },
+  { e: evidence.threatModelRows, v: String(evidence.threatModelRows.value), l: 'rows in the threat model' },
+  { e: evidence.tlsGrade, v: evidence.tlsGrade.value, l: 'TLS grade (testssl.sh)' },
+  { e: evidence.soakHours, v: `${evidence.soakHours.value} h`, l: 'soak test, 200 clients' },
+];
+---
+
+<Docs
+  title="Evidence"
+  description={entry.data.description}
+  path="/evidence"
+  headings={headings}
+  source={entry.data.source}
+  eyebrow="Checked"
+  sidebar={false}
+  prose={false}
+>
+  <p class="callout">
+    Each result below says what it does not show. The project has no external audit and no users at scale yet; this page is its own tests and tools, with the command to repeat each one.
+  </p>
+  <ul class="tiles">
+    {
+      tiles.map((t) => (
+        <li>
+          <span class="tiles__v">{t.v}</span>
+          <span class="tiles__l">{t.l}</span>
+          {t.e.caveat && <span class="tiles__c">{t.e.caveat}</span>}
+          <span class="tiles__s">{t.e.asOf}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="prose"><Content /></div>
+</Docs>
+
+<style>
+  .callout {
+    max-width: var(--prose-w);
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--border);
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    background: var(--card);
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 0 0 56px;
+    padding: 0;
+    list-style: none;
+  }
+  .tiles li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+  .tiles__v {
+    color: var(--fg);
+    font: 600 40px/1 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .tiles__l {
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .tiles__c {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .tiles__s {
+    margin-top: auto;
+    padding-top: 6px;
+    color: var(--faint);
+    font-size: 12px;
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import Page from '../layouts/Page.astro';
+import { brandColours } from '../data/brand';
+
+// Ink marks sit on white, white marks on ink: the approved pairs (docs/brand/README.md).
+const logos = [
+  { file: 'wsrv-horizontal-white.svg', label: 'Horizontal, white', on: 'dark', w: 220 },
+  { file: 'wsrv-horizontal.svg', label: 'Horizontal, ink', on: 'light', w: 220 },
+  { file: 'wsrv-symbol-white.svg', label: 'Symbol, white', on: 'dark', w: 96 },
+  { file: 'wsrv-symbol.svg', label: 'Symbol, ink', on: 'light', w: 96 },
+  { file: 'wsrv-stacked.svg', label: 'Stacked, ink', on: 'light', w: 150 },
+  { file: 'wsrv-wordmark.svg', label: 'Wordmark, ink', on: 'light', w: 190 },
+  { file: 'wsrv-horizontal-lit.svg', label: 'Horizontal, lit (amber window)', on: 'light', w: 220 },
+  { file: 'wsrv-symbol-lit.svg', label: 'Symbol, lit', on: 'light', w: 96 },
+];
+const rules = [
+  ['Clear space', 'Keep a clear zone of one circle radius (about 27 percent of the symbol height) on every side.'],
+  ['Minimum size', 'Horizontal: 96 px wide. Symbol: 24 px; below 32 px use wsrv-symbol-small.svg.'],
+  ['Approved pairs', 'Ink on white or light grey. White on ink or any dark colour. The ink mark disappears on near-black, so use the white version there.'],
+  ['The wordmark', 'It is drawn as paths. Do not retype it. Beside it, use a neutral sans such as Inter.'],
+  ['Do not', 'Stretch or rotate it, recolour it outside the palette, light the window in any colour but amber, add shadows, outlines or gradients, or separate the circle from the square.'],
+];
+---
+
+<Page
+  title="Brand"
+  description="The wsrv logo, colours and the rules for using them, with the SVG masters to download."
+  path="/brand"
+  eyebrow="Brand kit"
+  wide
+>
+  <section class="sec">
+    <h2>The logo</h2>
+    <p class="intro">A circle (the browser) and a square (the server) share a window: the connection between them. One flat shape with one real hole. The lit version, with an amber window, is optional, for places with room.</p>
+    <ul class="logos">
+      {
+        logos.map((l) => (
+          <li>
+            <div class={`logos__tile logos__tile--${l.on}`}>
+              <img src={`/brand/${l.file}`} alt={`wsrv logo, ${l.label.toLowerCase()}`} width={l.w} loading="lazy" decoding="async" />
+            </div>
+            <span>{l.label}</span>
+            <a class="u" href={`/brand/${l.file}`} download>Download SVG</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>Colour</h2>
+    <ul class="swatches">
+      {
+        brandColours.map((c) => (
+          <li>
+            <span class="swatch" style={`background:${c.hex}`}></span>
+            <b>{c.name}</b>
+            <span>{c.hex} · RGB {c.rgb}</span>
+            <span>{c.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>Rules</h2>
+    <ul class="checks">
+      {rules.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
+    </ul>
+    <p class="callout" style="margin-top:24px">The trademark has not been searched. Run a trademark and reverse-image search before wider commercial use.</p>
+  </section>
+</Page>
+
+<style>
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logos li {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .logos__tile {
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    padding: 24px;
+    border-radius: var(--r-xl);
+  }
+  .logos__tile img {
+    max-width: 100%;
+    height: auto;
+  }
+  .logos__tile--dark {
+    border: 1px solid var(--hairline);
+    background: var(--card);
+  }
+  .logos__tile--light {
+    background: var(--fg);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .swatches li {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .swatches b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .swatch {
+    height: 72px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+  }
+</style>

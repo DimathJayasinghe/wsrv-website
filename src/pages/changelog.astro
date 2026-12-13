@@ -1,0 +1,74 @@
+---
+import { getEntry } from 'astro:content';
+import Docs from '../layouts/Docs.astro';
+import ReleaseNotes from '../components/ReleaseNotes.astro';
+import { loadReleases, formatDate } from '../data/load-posts';
+import { release as current } from '../data/facts';
+
+const entry = (await getEntry('pages', 'changelog'))!;
+const releases = await loadReleases();
+const headings = releases.map((r) => ({ depth: 2, slug: r.version, text: r.version }));
+---
+
+<Docs
+  title="Changelog"
+  description={entry.data.description}
+  path="/changelog"
+  headings={headings}
+  source={entry.data.source}
+  eyebrow="Releases"
+  sidebar={false}
+  prose={false}
+>
+  <div class="releases">
+    {
+      releases.map((r) => (
+        <section class="release">
+          <h2 id={r.version}>
+            {r.version}
+            {r.date && <time datetime={r.date}>{formatDate(r.date)}</time>}
+            {r.version === current.version && <span class="release__cur"><span class="live-dot" aria-hidden="true"></span>current</span>}
+          </h2>
+          <ReleaseNotes release={r} />
+        </section>
+      ))
+    }
+  </div>
+</Docs>
+
+<style>
+  .releases {
+    max-width: var(--prose-w);
+  }
+  .release {
+    margin-bottom: 64px;
+  }
+  h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 0 0 16px;
+    padding-top: 8px;
+    font: 600 clamp(26px, 3.4vw, 34px) / 1.1 var(--display);
+    letter-spacing: -0.035em;
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+  }
+  time {
+    color: var(--faint);
+    font: 400 14px var(--sans);
+    letter-spacing: 0;
+  }
+  .release__cur {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font: 500 13px var(--sans);
+    letter-spacing: 0;
+  }
+  .release__cur .live-dot {
+    width: 6px;
+    height: 6px;
+  }
+</style>

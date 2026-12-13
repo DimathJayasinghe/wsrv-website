@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Docs from '../../../layouts/Docs.astro';
+
+const adrs = (await getCollection('adr')).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+const name = (t: string) => t.replace(/^ADR-\d+:\s*/, '');
+---
+
+<Docs
+  title="Decision records"
+  description={`The ${adrs.length} architecture decision records of wsrv: one decision per file, with the context, the choice and its consequences. They are never rewritten; a changed decision gets a new record.`}
+  path="/docs/adr"
+  headings={[]}
+  eyebrow="Concepts"
+  prose={false}
+  lede
+>
+  <ol class="adrs">
+    {
+      adrs.map((a) => (
+        <li>
+          <a href={`/docs/adr/${a.id}`}>
+            <span class="adrs__n">{a.id}</span>
+            <span class="adrs__t">{name(a.data.title)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</Docs>
+
+<style>
+  .adrs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+  .adrs a {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 16px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--hairline);
+    transition: background 0.15s;
+  }
+  .adrs a:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .adrs__n {
+    color: var(--faint);
+    font: 13px var(--mono);
+    padding-top: 2px;
+  }
+  .adrs__t {
+    color: var(--fg);
+    line-height: 1.45;
+  }
+</style>

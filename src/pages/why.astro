@@ -1,0 +1,91 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { echo, ratio, pctFewer } from '../data/facts';
+
+const e4 = echo.cpu4[512];
+const e1 = echo.cpu1[512];
+const lo = ratio(e4.wsrv!.mps, e4.swoole!.mps);
+const hi = ratio(e4.wsrv!.mps, e4.workerman!.mps);
+const behind = [pctFewer(e1.wsrv!.mps, e1.workerman!.mps), pctFewer(e1.wsrv!.mps, e1.swoole!.mps)];
+
+const notFor = [
+  { t: 'You need the server on macOS or Windows.', d: 'wsrvd runs on Linux only (x86-64 and aarch64). On a Mac or a PC you run it in Docker or WSL2; since 1.1 your PHP worker can stay on the host and reach the daemon over TCP.' },
+  { t: 'You need several nodes to share rooms.', d: 'Rooms and subscriptions live inside each daemon and there is no built-in backplane. You publish to every daemon; the PHP ClusterPublisher sends to each of them.' },
+  { t: 'You need an externally audited server.', d: 'There has been no external audit of the code, the protocol implementation or the TLS configuration. The evidence page lists what was checked and how to check it yourself.' },
+  { t: 'You need the JavaScript client from npm.', d: 'The client is one file you copy into your project. It is not on npm.' },
+  { t: 'You use Laravel Echo and want a second daemon.', d: 'Echo support works with one daemon and one worker per application, and one daemon serves either Echo or your own rooms, not both at once.' },
+  { t: 'You squeeze every message out of a single CPU.', d: `On one CPU wsrv runs ${behind[0]} to ${behind[1]} percent fewer echo messages than Workerman and Swoole, because it is two processes. It wins when it has cores to use.` },
+];
+
+const faq = [
+  { q: 'Do I need a PHP extension?', a: 'No. The sidecar package (composer require wsrv/client, PHP 8.2 or newer) is plain PHP that talks to the daemon over a Unix socket. The embedded mode loads the C library through FFI.' },
+  { q: 'Does it work with Laravel?', a: 'Yes, two ways. A ticket-login guide with an Artisan worker, and Laravel Echo support (1.1): broadcast(), Broadcast::channel() and the stock pusher-js and laravel-echo against wsrv. The guides say what was tried by hand and what runs in CI.' },
+  { q: 'How does a controller or a queue job send a message?', a: 'With one HTTP POST to the daemon\'s /publish endpoint, with a token, or with the PHP Publisher. It reaches every subscriber of a room without the job holding a connection.' },
+  { q: 'Is it production ready?', a: 'It is version 1.1.1 and stable: the IPC protocol, the C ABI and the PHP API are frozen for the 1.x line. It is also young. The project states that it has no external audit and no users at scale yet, and the evidence page says what each result does and does not show.' },
+  { q: 'What does it cost?', a: 'Nothing. It is open source under the Apache License 2.0.' },
+  { q: 'Where do I report a bug or a security problem?', a: 'Bugs and questions go to the GitHub issues. Security reports follow the policy on the security page.' },
+];
+---
+
+<Page
+  title="Why wsrv"
+  description="What wsrv is, who it is for, how it works, and when you should not use it."
+  path="/why"
+  eyebrow="Why wsrv"
+>
+  <section class="sec">
+    <h2>What it is</h2>
+    <div class="prose">
+      <p>
+        wsrv is a WebSocket server for PHP. A small daemon, <code>wsrvd</code>, holds the connections; your PHP code is a normal worker that reacts to events (a browser connected, a message arrived, a connection closed) and sends replies. PHP never holds a socket open, so a slow handler cannot block the others.
+      </p>
+      <p>
+        The daemon is a from-scratch RFC 6455 implementation in modern C++23, with no Boost, no Asio and no third-party WebSocket library. It is open source under the Apache License 2.0.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Who it is for</h2>
+    <ul class="cards">
+      <li class="card"><h3>PHP and Laravel developers</h3><p>You need to push events to browsers and would rather not run a second language or hold sockets in PHP-FPM.</p></li>
+      <li class="card"><h3>Teams that read the evidence</h3><p>Autobahn results, sanitizer runs, fuzz targets and a threat model are published, with the commands to repeat them.</p></li>
+      <li class="card"><h3>People who like to learn</h3><p>The project is documented as it was built: decision records and lessons are part of the site.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>How it works</h2>
+    <ul class="checks">
+      <li><b>The daemon owns the sockets.</b><span>TLS, the handshake, Origin checks, limits, rooms and the bounds on every queue and buffer live in <code>wsrvd</code>.</span></li>
+      <li><b>PHP owns the logic.</b><span>The worker connects to the daemon over a Unix socket (or TCP since 1.1). It receives events and sends replies. It reconnects by itself after a daemon restart.</span></li>
+      <li><b>Anything can publish.</b><span>One HTTP call to <code>/publish</code> from a controller, a queue job or a cron script reaches a whole room.</span></li>
+    </ul>
+    <div class="cta-row"><a class="btn btn--outline" href="/docs/architecture">Read the architecture <Icon name="arrow-right" size={14} /></a></div>
+  </section>
+
+  <section class="sec">
+    <h2>When not to use it</h2>
+    <p class="intro">Every item here is stated in the project's own documents. It is better to find out now.</p>
+    <ul class="checks">
+      {notFor.map((n) => <li><b>{n.t}</b><span>{n.d}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>How fast is it</h2>
+    <p class="callout">
+      On the author's laptop with 512 connections on four CPUs, wsrv handled {lo} to {hi} times the echo load of Swoole and Workerman, and it is behind both on one CPU. One laptop, small messages, no TLS: <a href="/benchmarks">read the benchmark page before you quote a number</a>, and run the harness on your own machine.
+    </p>
+  </section>
+
+  <section class="sec">
+    <h2>Questions</h2>
+    {faq.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    <div class="cta-row">
+      <a class="btn btn--pill" href="/docs/getting-started">Get started <Icon name="arrow-right" size={16} /></a>
+      <a class="btn btn--pill btn--outline" href="/evidence">See the evidence</a>
+    </div>
+  </section>
+</Page>

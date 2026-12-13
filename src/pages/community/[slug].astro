@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+
+import { communityRoutes as routes, communityHeads as heads } from '../../data/community';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages
+    .filter((p) => p.id in routes)
+    .map((entry) => ({ params: { slug: routes[entry.id as keyof typeof routes] }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<Docs
+  title={heads[entry.id] ?? entry.data.title}
+  description={entry.data.description}
+  path={`/community/${Astro.params.slug}`}
+  headings={headings}
+  source={entry.data.source}
+  eyebrow="Community"
+  sidebar={false}
+>
+  <Content />
+</Docs>

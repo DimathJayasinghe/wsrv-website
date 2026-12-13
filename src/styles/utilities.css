@@ -1,0 +1,147 @@
+/* Liquid glass: exact recipe from the Sightline reference. */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.01);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 80%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask: linear-gradient(var(--fg) 0 0) content-box, linear-gradient(var(--fg) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .liquid-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* The one serif italic accent word. */
+.serif {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Entrance: CSS only, on children (parallax transforms live on wrappers). */
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--y, 20px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.in {
+  animation: up var(--d, 0.6s) var(--ease) var(--t, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .in {
+    animation: none;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: var(--r-md);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: opacity 0.2s;
+}
+.btn:hover {
+  opacity: 0.85;
+}
+.btn--pill {
+  padding: 15px 30px;
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  transition: transform 0.2s var(--ease);
+}
+.btn--pill:hover {
+  opacity: 1;
+  transform: scale(1.03);
+}
+.btn--pill:active {
+  transform: scale(0.98);
+}
+.btn--pill .icon {
+  transition: transform 0.2s var(--ease);
+}
+.btn--pill:hover .icon {
+  transform: translateX(3px);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+.btn--ghost:hover {
+  color: var(--fg);
+  opacity: 1;
+}
+.btn--outline {
+  background: transparent;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Small label above a heading */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.6);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(255, 176, 32, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}

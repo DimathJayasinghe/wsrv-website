@@ -1,0 +1,234 @@
+/* Prose: synced docs, lessons, blog posts, benchmark and evidence bodies. Verified at 360px. */
+.prose {
+  max-width: var(--prose-w);
+  color: var(--prose);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose .table-wrap,
+.prose .code,
+.prose details,
+.prose pre {
+  margin: 0 0 1.15em;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  color: var(--fg);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.prose h2 {
+  margin: 2.4em 0 0.7em;
+  padding-top: 0.2em;
+  font-size: clamp(24px, 3vw, 30px);
+}
+.prose h3 {
+  margin: 1.9em 0 0.6em;
+  font-size: 21px;
+}
+.prose h4 {
+  margin: 1.6em 0 0.5em;
+  font-size: 17px;
+}
+.prose a.anchor {
+  margin-left: 0.4em;
+  color: var(--faint);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+.prose a.anchor::after {
+  content: '#';
+}
+.prose :is(h2, h3, h4):hover a.anchor,
+.prose a.anchor:focus-visible {
+  opacity: 1;
+  color: var(--faint);
+}
+.prose a:not(.anchor) {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.28);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.prose a:not(.anchor):hover {
+  text-decoration-color: var(--fg);
+}
+.prose strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li {
+  margin: 0.35em 0;
+}
+.prose li > :is(ul, ol) {
+  margin: 0.35em 0 0;
+}
+.prose hr {
+  margin: 2.5em 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+.prose img {
+  height: auto;
+  border-radius: var(--r-lg);
+}
+
+/* inline code */
+.prose :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  font: 0.88em var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* code blocks: wrapped at build time in .code (scripts/rehype-docs.mjs) */
+.prose .code {
+  position: relative;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--code-bg);
+}
+.prose .code[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  color: var(--faint);
+  font: 11px var(--mono);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.prose .code[data-lang] pre {
+  padding-top: 34px;
+}
+.prose .code pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: inherit;
+  background: transparent !important; /* Shiki sets an inline background */
+  font: 13.5px/1.65 var(--mono);
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.prose .code pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+.prose .copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+.prose .code:hover .copy,
+.prose .copy:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .prose .copy {
+    opacity: 1;
+  }
+}
+.prose .copy:hover {
+  color: var(--fg);
+}
+
+/* tables scroll inside the column (scripts/rehype-docs.mjs) */
+.prose .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.prose table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  background: var(--card-2);
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+.prose td code,
+.prose th code {
+  white-space: nowrap;
+}
+
+/* blockquotes are callouts ("Status:", notes) */
+.prose blockquote {
+  padding: 14px 18px;
+  border-left: 2px solid var(--border);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--card);
+  color: var(--text-2);
+}
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card-2);
+  font: 12px var(--mono);
+}
+.prose details {
+  padding: 12px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--card);
+}
+.prose summary {
+  cursor: pointer;
+  color: var(--fg);
+  font-weight: 500;
+}

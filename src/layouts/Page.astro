@@ -1,0 +1,95 @@
+---
+// Layout for marketing and community pages: sticky nav, a page header, content, footer.
+import '../styles/prose.css';
+import '../styles/pages.css';
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  eyebrow?: string;
+  /** Heading shown in the page header; defaults to title. */
+  heading?: string;
+  /** Set to false for pages that draw their own header. */
+  header?: boolean;
+  wide?: boolean;
+}
+const { title, description, path, eyebrow, heading = title, header = true, wide = false } = Astro.props;
+---
+
+<Base title={title} description={description} path={path}>
+  <slot name="head" slot="head" />
+  <Nav variant="bar" />
+  <main id="main" class="page">
+    {
+      header && (
+        <header class={`page__head container ${wide ? 'page__head--wide' : ''}`}>
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          <h1>{heading}</h1>
+          <p class="page__lede">{description}</p>
+        </header>
+      )
+    }
+    <div class={`page__body container ${wide ? 'page__body--wide' : ''}`}>
+      <slot />
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .page {
+    min-height: 60vh;
+    padding-bottom: 96px;
+  }
+  .page__head {
+    padding-top: 80px;
+    padding-bottom: 40px;
+    max-width: 880px;
+    margin-inline: 0;
+  }
+  .page__head :global(.eyebrow) {
+    margin-bottom: 16px;
+  }
+  .page__head h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(36px, 5.2vw, 64px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .page__lede {
+    margin-top: 20px;
+    max-width: 60ch;
+    color: var(--subtitle);
+    font-size: 18px;
+    line-height: 1.55;
+    opacity: 0.9;
+  }
+  .page__head--wide {
+    max-width: var(--content-w);
+  }
+  .page__body {
+    max-width: 880px;
+    margin-inline: 0;
+  }
+  .page__body--wide {
+    max-width: var(--content-w);
+    margin-inline: auto;
+  }
+  @media (min-width: 901px) {
+    .page__head,
+    .page__body {
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 900px) {
+    .page__head {
+      padding-top: 48px;
+    }
+  }
+</style>

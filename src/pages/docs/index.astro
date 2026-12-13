@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+import Icon from '../../components/Icon.astro';
+import { docsNav } from '../../data/docs-nav';
+
+const docs = await getCollection('docs');
+const byId = new Map(docs.map((d) => [d.id, d]));
+
+// The paths of docs/GETTING_STARTED.md, with its own time estimates ("Pick the path that matches what you have").
+const paths = [
+  { title: 'See it work', time: '5 min', text: 'Docker only. A browser page, a PHP worker and a reconnect you can watch.', href: '/docs/getting-started#1-see-it-work-docker-five-minutes' },
+  { title: 'Add it to a PHP project', time: '15 min', text: 'Your own worker answering a browser.', href: '/docs/getting-started#2-add-it-to-a-php-project' },
+  { title: 'Laravel', time: '30 min', text: 'Ticket login, an Artisan worker, queued publishing.', href: '/docs/laravel' },
+  { title: 'Publish from anywhere', time: '10 min', text: 'One HTTP call from a controller or queue job reaches a whole room.', href: '/docs/getting-started#4-publish-from-anywhere' },
+  { title: 'macOS and Windows', time: '10 min', text: 'Your worker on the host, the daemon in Docker.', href: '/docs/getting-started#5-macos-and-windows' },
+  { title: 'The browser client', time: '5 min', text: 'A client that reconnects and rejoins its rooms.', href: '/docs/browser-client' },
+];
+---
+
+<Docs
+  title="Documentation"
+  description="Everything about wsrv: run it in five minutes, use it from PHP and Laravel, deploy and operate it, and read the protocol, limits and design decisions."
+  path="/docs"
+  headings={[]}
+  eyebrow="wsrv docs"
+  prose={false}
+  lede
+>
+  <section class="home">
+    <h2>Pick the path that matches what you have</h2>
+    <ul class="paths">
+      {
+        paths.map((p) => (
+          <li>
+            <a class="path" href={p.href}>
+              <span class="path__time">{p.time}</span>
+              <span class="path__title">
+                {p.title} <Icon name="arrow-right" size={14} />
+              </span>
+              <span class="path__text">{p.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      docsNav.map((g) => (
+        <section class="group">
+          <h2>{g.group}</h2>
+          <p class="group__blurb">{g.blurb}</p>
+          <ul class="group__list">
+            {g.items.map((i) => {
+              const d = byId.get(i.slug);
+              return (
+                <li>
+                  <a href={`/docs/${i.slug}`}>
+                    <span class="group__t">{i.label ?? d?.data.title}</span>
+                    <span class="group__d">{d?.data.description}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</Docs>
+
+<style>
+  .home h2 {
+    margin: 0 0 16px;
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 0 0 56px;
+    padding: 0;
+    list-style: none;
+  }
+  .path {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 18px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .path:hover {
+    border-color: var(--border);
+    background: var(--card-2);
+  }
+  .path__time {
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .path__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fg);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .path__text {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .group {
+    margin-bottom: 48px;
+  }
+  .group__blurb {
+    margin: -8px 0 16px;
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .group__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+  .group__list a {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 4px 24px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--hairline);
+    transition: background 0.15s;
+  }
+  .group__list a:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .group__t {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .group__d {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  @media (max-width: 700px) {
+    .group__list a {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

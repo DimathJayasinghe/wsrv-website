@@ -1,0 +1,72 @@
+---
+// One release of the changelog: its sections and bullets, rendered from the parsed CHANGELOG.md.
+import type { ChangelogRelease } from '../data/changelog';
+
+interface Props {
+  release: ChangelogRelease;
+  /** Heading level: 2 on the changelog, 2 on a post page. */
+  headingId?: boolean;
+}
+const { release, headingId = false } = Astro.props;
+---
+
+{release.intro && <p class="rn__intro" set:html={release.intro} />}
+{
+  release.sections.length === 0 && <p class="rn__none">Nothing listed yet.</p>
+}
+{
+  release.sections.map((s) => (
+    <section class="rn__sec">
+      <h3 id={headingId ? `${release.version}-${s.heading.toLowerCase()}` : undefined}>{s.heading}</h3>
+      <ul>
+        {s.items.map((i) => <li set:html={i} />)}
+      </ul>
+    </section>
+  ))
+}
+
+<style>
+  .rn__intro,
+  .rn__none {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .rn__sec h3 {
+    margin: 28px 0 12px;
+    color: var(--fg);
+    font: 600 18px var(--display);
+    letter-spacing: -0.02em;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  li :global(strong) {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  li :global(code) {
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--fg);
+    font: 0.88em var(--mono);
+  }
+  li :global(a) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-underline-offset: 3px;
+  }
+</style>

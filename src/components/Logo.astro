@@ -1,0 +1,30 @@
+---
+// The real wsrv logo, white variants only (the ink mark vanishes on dark; brand rules in
+// docs/DESIGN_SYSTEM.md). Never recolour, shadow, gradient or retype it.
+// Brand minimum: horizontal 96px wide (height 45px), symbol 24px.
+import horizontal from '../assets/brand/wsrv-horizontal-white.svg?raw';
+import symbol from '../assets/brand/wsrv-symbol-white.svg?raw';
+import symbolSmall from '../assets/brand/wsrv-symbol-small.svg?raw';
+
+interface Props {
+  variant?: 'horizontal' | 'symbol';
+  /** Height in px. Horizontal: 45 or more. Symbol: 24 or more (the small cut is used under 32). */
+  height?: number;
+}
+const { variant = 'horizontal', height = variant === 'horizontal' ? 45 : 32 } = Astro.props;
+const svg = variant === 'horizontal' ? horizontal : height < 32 ? symbolSmall : symbol;
+---
+
+<span class={`logo logo--${variant}`} style={`height:${height}px`} set:html={svg} />
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+  .logo :global(svg) {
+    height: 100%;
+    width: auto;
+  }
+</style>

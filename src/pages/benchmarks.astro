@@ -1,0 +1,79 @@
+---
+import { getEntry, render } from 'astro:content';
+import Docs from '../layouts/Docs.astro';
+import BarChart from '../components/BarChart.astro';
+import { compareRows, contenders, benchRun, type Contender } from '../data/facts';
+
+const entry = (await getEntry('pages', 'benchmarks'))!;
+const { Content, headings } = await render(entry);
+const rows = compareRows();
+const nf = new Intl.NumberFormat('en-US');
+const order: Contender[] = ['wsrv', 'workerman', 'swoole', 'reverb'];
+const chart = (id: string, title: string, unit: string, better: string) => {
+  const r = rows.find((x) => x.id === id)!;
+  return {
+    title,
+    unit,
+    better,
+    rows: order
+      .filter((c) => r.values[c] !== undefined)
+      .map((c) => ({
+        label: contenders[c].label,
+        value: r.values[c]!,
+        display: unit.startsWith('messages') ? nf.format(r.values[c]!) : String(r.values[c]),
+        highlight: c === 'wsrv',
+      })),
+  };
+};
+const charts = [
+  chart('echo-4cpu-512', 'Echo, 512 connections, 4 CPUs', 'messages per second', 'Longer bar is better'),
+  chart('echo-1cpu-512', 'Echo, 512 connections, 1 CPU', 'messages per second', 'Longer bar is better'),
+  chart('fanout-4cpu-5000', 'Broadcast to 5,000 subscribers, 4 CPUs', 'milliseconds to the last, median', 'Shorter bar is better'),
+  chart('memory-10000', 'Idle connection at 10,000, 4 CPUs', 'KiB per connection', 'Shorter bar is better'),
+];
+---
+
+<Docs
+  title="Benchmarks"
+  description={entry.data.description}
+  path="/benchmarks"
+  headings={headings}
+  source={entry.data.source}
+  eyebrow="Measured"
+  sidebar={false}
+  prose={false}
+>
+  <p class="callout">
+    Measured on {benchRun.env}. Read this page before you quote a number, and run the harness on your own machine: these figures compare servers on one setup, they are not a promise of capacity.
+  </p>
+  <div class="charts">
+    {charts.map((c) => <BarChart {...c} />)}
+  </div>
+  <p class="note">The charts are drawn from the tables below; the 1-CPU echo chart is where wsrv loses.</p>
+  <div class="prose"><Content /></div>
+</Docs>
+
+<style>
+  .callout {
+    max-width: var(--prose-w);
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--border);
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    background: var(--card);
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .note {
+    margin: 12px 0 48px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+// Every cell is computed from facts.ts (ADR 0003). The rows where wsrv is behind stay in: that is the point.
+import { compareRows, contenders, benchRun, echo, ratio, pctFewer, type Contender } from '../../data/facts';
+
+const rows = compareRows();
+const w4 = echo.cpu4[512];
+const w1 = echo.cpu1[512];
+const lo = ratio(w4.wsrv!.mps, w4.swoole!.mps);
+const hi = ratio(w4.wsrv!.mps, w4.workerman!.mps);
+const behindWorkerman = pctFewer(w1.wsrv!.mps, w1.workerman!.mps);
+const behindSwoole = pctFewer(w1.wsrv!.mps, w1.swoole!.mps);
+const cols: Contender[] = ['wsrv', 'workerman', 'swoole', 'reverb'];
+const nf = new Intl.NumberFormat('en-US');
+const fmt = (n: number | undefined, unit: string) => (n === undefined ? 'not run' : unit.startsWith('messages') ? nf.format(n) : String(n));
+// the strongest cell of the row by its raw value, so a "level" row still marks the true leader
+const best = (r: (typeof rows)[number]) => {
+  const entries = Object.entries(r.values) as [Contender, number][];
+  return entries.reduce((a, b) => ((r.higherIsBetter ? b[1] > a[1] : b[1] < a[1]) ? b : a))[0];
+};
+const verdictText = (r: (typeof rows)[number]) => {
+  const who = contenders[r.bestOther].label;
+  if (r.verdict === 'level') return `Level with ${who}`;
+  return r.verdict === 'ahead' ? `${r.vsBest}× ahead of ${who}` : `${r.vsBest}× of ${who}: behind`;
+};
+---
+
+<section class="cmp container" id="compare" aria-labelledby="cmp-title">
+  <p class="eyebrow">Measured, not claimed</p>
+  <h2 id="cmp-title" class="section-h">Faster with cores. <span class="serif">Slower</span> on one.</h2>
+  <p class="cmp__lede">
+    With 512 connections on four CPUs, wsrv handles {lo} to {hi} times the echo load of Swoole and Workerman. On a single CPU it is behind both, {behindWorkerman} and {behindSwoole} percent fewer messages, because it runs two processes. The table keeps both.
+  </p>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Benchmark comparison, scrolls sideways on small screens">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Scenario</th>
+          {cols.map((c) => <th scope="col">{contenders[c].label}</th>)}
+          <th scope="col">wsrv against the best other</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row">
+                {r.label}
+                <small>{r.unit}{r.higherIsBetter ? ', higher is better' : ', lower is better'}</small>
+              </th>
+              {cols.map((c) => (
+                <td class={best(r) === c ? 'is-best' : ''}>{fmt(r.values[c], r.unit)}</td>
+              ))}
+              <td class={`v v--${r.verdict}`}>{verdictText(r)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="cmp__note">
+    Run {benchRun.asOf}: {benchRun.env}. Your numbers will differ; the harness is in the repo so you can run it yourself.
+    <a href="/benchmarks">How it was measured, and every row</a>
+  </p>
+</section>
+
+<style>
+  .cmp {
+    padding-block: clamp(64px, 12vh, 140px);
+  }
+  .cmp__lede {
+    max-width: 62ch;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .cmp h2 :global(.serif) {
+    font-size: 1.08em;
+  }
+  .table-wrap {
+    margin-top: 40px;
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th,
+  td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--hairline);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  th:first-child,
+  td:last-child {
+    text-align: left;
+  }
+  thead th {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 13px;
+  }
+  thead th:nth-child(2) {
+    color: var(--fg);
+  }
+  tbody th {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  tbody th small {
+    display: block;
+    margin-top: 2px;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  tr:last-child th,
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  td {
+    color: var(--muted);
+  }
+  td.is-best {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .v--ahead {
+    color: var(--fg);
+  }
+  .v--behind {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .cmp__note {
+    max-width: 90ch;
+    margin: 20px 0 0;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .cmp__note a {
+    margin-left: 6px;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+// Horizontal bars from facts.ts. HTML and CSS, not SVG: every value is real text, so it reads at 360px and to a screen reader.
+// Monochrome: wsrv is white, the others grey. No amber (ADR 0008).
+interface Row {
+  label: string;
+  value: number;
+  /** Text shown for the value; defaults to the number. */
+  display?: string;
+  highlight?: boolean;
+}
+interface Props {
+  title: string;
+  unit: string;
+  /** Short note on which direction is better. */
+  better: string;
+  rows: Row[];
+  caption?: string;
+}
+const { title, unit, better, rows, caption } = Astro.props;
+const max = Math.max(...rows.map((r) => r.value));
+---
+
+<figure class="bc">
+  <figcaption>
+    <b>{title}</b>
+    <span>{unit}. {better}.</span>
+  </figcaption>
+  <ul>
+    {
+      rows.map((r) => (
+        <li class={r.highlight ? 'is-hl' : ''}>
+          <span class="bc__l">{r.label}</span>
+          <span class="bc__t" aria-hidden="true"><i style={`width:${(r.value / max) * 100}%`}></i></span>
+          <span class="bc__v">{r.display ?? r.value}</span>
+        </li>
+      ))
+    }
+  </ul>
+  {caption && <p class="bc__cap">{caption}</p>}
+</figure>
+
+<style>
+  .bc {
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+  figcaption {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+  figcaption b {
+    color: var(--fg);
+    font: 600 16px/1.3 var(--display);
+    letter-spacing: -0.02em;
+  }
+  figcaption span {
+    color: var(--faint);
+    font-size: 13px;
+  }
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 104px 1fr 64px;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .bc__t {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .bc__t i {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .is-hl {
+    color: var(--fg);
+  }
+  .is-hl .bc__t i {
+    background: var(--fg);
+  }
+  .bc__v {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .bc__cap {
+    margin: 14px 0 0;
+    color: var(--faint);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  @media (max-width: 420px) {
+    li {
+      grid-template-columns: 84px 1fr 56px;
+      gap: 8px;
+    }
+  }
+</style>

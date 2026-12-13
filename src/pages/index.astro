@@ -1,0 +1,64 @@
+---
+import '../styles/landing.css';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { release } from '../data/facts';
+import { site } from '../data/site';
+import Hero from '../components/landing/Hero.astro';
+import Thesis from '../components/landing/Thesis.astro';
+import FlowDiagram from '../components/landing/FlowDiagram.astro';
+import CompareTable from '../components/landing/CompareTable.astro';
+import Quickstart from '../components/landing/Quickstart.astro';
+import Features from '../components/landing/Features.astro';
+import OpenSource from '../components/landing/OpenSource.astro';
+---
+
+<Base
+  title="wsrv: a WebSocket server for PHP, with a C++ core"
+  description="Hold thousands of WebSocket connections in one small daemon and write the logic in PHP. Open source, Apache-2.0, with benchmarks that show where it loses."
+  path="/"
+>
+  <JsonLd
+    slot="head"
+    data={{
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'wsrv',
+      description: 'A WebSocket server for PHP with a C++ core: one small daemon holds the connections, your PHP stays plain PHP.',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Linux',
+      softwareVersion: release.version,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      url: Astro.site?.href,
+      sameAs: [site.repoUrl],
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    }}
+  />
+  <noscript slot="head">
+    <style>
+      /* the scaled console needs JavaScript on narrow screens; the page reads fine without it */
+      @media (max-width: 1137px) {
+        #dashwrap {
+          display: none;
+        }
+      }
+    </style>
+  </noscript>
+  <Nav variant="overlay" />
+  <main id="main">
+    <Hero />
+    <Thesis />
+    <FlowDiagram />
+    <CompareTable />
+    <Quickstart />
+    <Features />
+    <OpenSource />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/landing.ts';
+</script>

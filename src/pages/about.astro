@@ -1,0 +1,134 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { maintainer } from '../data/people';
+import { syncMeta } from '../data/sync-meta';
+import { release } from '../data/facts';
+import { site } from '../data/site';
+
+const c = syncMeta?.counts;
+const monogram = maintainer.name
+  .split(' ')
+  .map((w) => w[0])
+  .join('');
+const facts = c
+  ? [
+      { v: String(c.commits), l: 'commits' },
+      { v: String(c.authors), l: c.authors === 1 ? 'author' : 'authors' },
+      { v: String(c.lessons), l: 'engineering lessons' },
+      { v: String(c.adrs), l: 'decision records' },
+      { v: String(c.docs), l: 'documentation pages' },
+    ]
+  : [];
+---
+
+<Page
+  title="About"
+  description="Who maintains wsrv, and what the project looks like from the outside."
+  path="/about"
+  eyebrow="About"
+>
+  <section class="sec">
+    <div class="who">
+      <span class="who__mono" aria-hidden="true">{monogram}</span>
+      <div>
+        <h2>{maintainer.name}</h2>
+        <p class="who__bio">{maintainer.bio}</p>
+        <p class="who__meta">{maintainer.location}</p>
+        <a class="btn btn--outline" href={maintainer.github} rel="noopener"><Icon name="github" size={18} /> @{maintainer.handle}</a>
+      </div>
+    </div>
+    {/* Personal paragraph: intentionally empty until the owner writes it (design spec 8). Do not invent one. */}
+    {import.meta.env.DEV && <p class="slot">Placeholder, shown in development only: a personal paragraph from the owner goes here.</p>}
+  </section>
+
+  <section class="sec">
+    <h2>The project</h2>
+    <p class="intro">
+      wsrv is open source under the Apache License 2.0, currently at version {release.version}. The figures below are counted from the repository when the docs are synced, not typed by hand.
+    </p>
+    <ul class="facts">
+      {facts.map((f) => <li><b>{f.v}</b><span>{f.l}</span></li>)}
+    </ul>
+    <div class="cta-row">
+      <a class="btn btn--outline" href={site.repoUrl} rel="noopener">View the source</a>
+      <a class="btn btn--outline" href="/community">Community</a>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .who {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+  }
+  .who__mono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--fg);
+    font: 600 34px var(--display);
+    letter-spacing: -0.03em;
+  }
+  .who h2 {
+    margin: 0;
+    font: 600 32px/1.1 var(--display);
+    letter-spacing: -0.035em;
+  }
+  .who__bio {
+    max-width: 52ch;
+    margin: 12px 0 0;
+    color: var(--subtitle);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .who__meta {
+    margin: 8px 0 20px;
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .slot {
+    margin-top: 28px;
+    padding: 16px;
+    border: 1px dashed var(--border);
+    border-radius: var(--r-lg);
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .facts li {
+    display: grid;
+    gap: 4px;
+    padding: 18px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+  .facts b {
+    color: var(--fg);
+    font: 600 34px/1 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .facts span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 560px) {
+    .who {
+      flex-direction: column;
+    }
+  }
+</style>

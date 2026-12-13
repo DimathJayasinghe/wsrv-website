@@ -1,0 +1,163 @@
+/* Shared building blocks for the hand-written pages (why, community, resources, brand, about, roadmap). */
+.page .sec {
+  margin-top: 72px;
+}
+.page .sec:first-child {
+  margin-top: 8px;
+}
+.page .sec > h2 {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.page .sec > .intro {
+  max-width: var(--prose-w);
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.page .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.page .card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  background: var(--card);
+  transition: border-color 0.2s, background 0.2s;
+}
+.page a.card:hover {
+  border-color: var(--border);
+  background: var(--card-2);
+}
+.page .card h3 {
+  color: var(--fg);
+  font: 600 18px/1.25 var(--display);
+  letter-spacing: -0.02em;
+}
+.page .card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.page .card .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--faint);
+  font-size: 13px;
+}
+.page a.card:hover .go {
+  color: var(--fg);
+}
+.page .tag-s {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.page .callout {
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--border);
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  background: var(--card);
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.page .callout a,
+.page .sec a.u {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+}
+.page .checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+.page .checks li {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 4px 24px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.page .checks b {
+  color: var(--fg);
+  font-weight: 500;
+}
+@media (max-width: 700px) {
+  .page .checks li {
+    grid-template-columns: 1fr;
+  }
+}
+.page details.faq {
+  border-bottom: 1px solid var(--hairline);
+  padding: 4px 4px;
+}
+.page details.faq:first-of-type {
+  border-top: 1px solid var(--hairline);
+}
+.page details.faq summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--fg);
+  font-weight: 500;
+  font-size: 16px;
+}
+.page details.faq p {
+  margin: 0 0 16px;
+  max-width: var(--prose-w);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.page .cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.page .btn--outline {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.page code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  font: 0.88em var(--mono);
+  overflow-wrap: anywhere;
+}
+.page pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}

@@ -1,0 +1,117 @@
+---
+// The scroll-lit sentence. Adapted from the wsrv getting-started guide (ADR 0005: a true sentence, no testimonial).
+// Words are rendered here so the text is complete without JavaScript; landing.ts dims and lights them.
+import { splitQuote } from '../../scripts/landing-math';
+import { evidence, memory } from '../../data/facts';
+
+const quote =
+  'A *small daemon* holds the connections; your PHP code is a normal worker that reacts to events and sends replies. PHP never holds a socket open, so a slow handler cannot block the others.';
+const words = splitQuote(quote);
+const stats = [
+  { n: String(evidence.autobahnCases.value), l: 'Autobahn cases passed', d: `${evidence.autobahnFailed.value} failed`, href: '/evidence', src: evidence.autobahnCases },
+  { n: String(evidence.fuzzTargets.value), l: 'fuzz targets', d: 'libFuzzer, on every change', href: '/evidence', src: evidence.fuzzTargets },
+  { n: `${memory[10000].wsrv.perConnKiB} KiB`, l: 'per idle connection', d: 'measured at 10,000 connections', href: '/benchmarks', src: { asOf: '2026-11-24' } },
+];
+---
+
+<section id="thesis" class="thesis container" aria-label="What wsrv does">
+  <p id="words" class="thesis__q">
+    {words.map((w) => <><span class={`w ${w.serif ? 'serif' : ''}`}>{w.text}</span>{' '}</>)}
+  </p>
+  <p class="thesis__src">Adapted from the <a href="/docs/getting-started">getting-started guide</a>.</p>
+  <ul class="thesis__stats">
+    {
+      stats.map((s) => (
+        <li>
+          <a href={s.href}>
+            <span class="thesis__n">{s.n}</span>
+            <span class="thesis__l">{s.l}</span>
+            <span class="thesis__d">{s.d} · {s.src.asOf}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .thesis {
+    padding-block: clamp(48px, 12vh, 160px) clamp(64px, 10vh, 120px);
+  }
+  .thesis__q {
+    max-width: 960px;
+    margin: 0 auto;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(28px, 4.4vw, 56px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+  }
+  .thesis__q :global(.serif) {
+    font-size: 1.1em;
+    letter-spacing: -0.01em;
+  }
+  /* JavaScript turns this on; without it every word stays white (landing.ts). */
+  :global(.reveal) .w {
+    color: var(--faint); /* dim state of the reveal: --faint, never --dim (contrast) */
+  }
+  .thesis__src {
+    max-width: 960px;
+    margin: 24px auto 0;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  .thesis__src a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .thesis__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    max-width: 960px;
+    margin: 72px auto 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+  .thesis__stats li + li {
+    border-left: 1px solid var(--hairline);
+  }
+  .thesis__stats a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 28px 24px 8px;
+    transition: background 0.2s;
+  }
+  .thesis__stats a:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .thesis__n {
+    font: 600 clamp(36px, 4.4vw, 56px) / 1 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .thesis__l {
+    color: var(--fg);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .thesis__d {
+    color: var(--faint);
+    font-size: 13px;
+  }
+  @media (max-width: 700px) {
+    .thesis__stats {
+      grid-template-columns: 1fr;
+    }
+    .thesis__stats li + li {
+      border-left: 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .thesis__stats a {
+      padding: 20px 0;
+    }
+  }
+</style>

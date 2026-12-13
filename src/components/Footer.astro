@@ -1,0 +1,96 @@
+---
+import Logo from './Logo.astro';
+import { footerNav, repo, site } from '../data/site';
+import { syncMeta } from '../data/sync-meta';
+
+const syncedFrom = syncMeta ? `${syncMeta.branch ?? 'checkout'} @ ${syncMeta.commit.slice(0, 7)}` : null;
+---
+
+<footer class="foot">
+  <div class="foot__inner container">
+    <div class="foot__brand">
+      <a href="/" aria-label="wsrv home"><Logo variant="horizontal" height={45} /></a>
+      <p>{site.tagline}. Open source under the Apache License 2.0.</p>
+      <p class="foot__links">
+        <a href={site.repoUrl} rel="noopener">GitHub</a>
+        <a href={repo.issues} rel="noopener">Issues</a>
+        <a href={repo.releases} rel="noopener">Releases</a>
+      </p>
+    </div>
+    {
+      footerNav.map((col) => (
+        <nav class="foot__col" aria-label={col.heading}>
+          <h2>{col.heading}</h2>
+          <ul>
+            {col.links.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="foot__bar container">
+    <span>wsrv is an open source project. Contributions welcome.</span>
+    {syncedFrom && <span>Docs synced from wsrv {syncedFrom}</span>}
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--hairline);
+    padding: 56px 0 calc(28px + env(safe-area-inset-bottom));
+    font-size: 14px;
+    color: var(--faint);
+  }
+  .foot__inner {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 40px;
+  }
+  .foot__brand p {
+    margin-top: 12px;
+    max-width: 34ch;
+    line-height: 1.55;
+  }
+  .foot__links {
+    display: flex;
+    gap: 18px;
+  }
+  .foot__col h2 {
+    margin-bottom: 14px;
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .foot__col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .foot a:hover {
+    color: var(--fg);
+  }
+  .foot__bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .foot__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    .foot__brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

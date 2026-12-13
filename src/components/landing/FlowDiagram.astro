@@ -1,0 +1,247 @@
+---
+// How wsrv fits together (README diagram). HTML and CSS rather than a scaled SVG, so the text stays
+// readable at 360px. The moving packets are decoration and stop under prefers-reduced-motion.
+const nodes = {
+  browser: { t: 'Browser', d: 'Any WebSocket client' },
+  daemon: { t: 'wsrvd', d: 'C++: sockets, TLS, limits, rooms' },
+  worker: { t: 'Your PHP worker', d: 'Plain PHP: events in, replies out' },
+  publisher: { t: 'Controller or queue job', d: 'Anything that can make an HTTP call' },
+};
+---
+
+<section class="flow container" id="how-it-fits" aria-labelledby="flow-title">
+  <p class="eyebrow">How it fits together</p>
+  <h2 id="flow-title">The daemon owns the sockets. <span class="serif">Your code</span> owns the logic.</h2>
+  <p class="flow__lede">PHP never holds a connection open, so a slow handler cannot block anyone else. To reach browsers from outside the worker, make one HTTP call.</p>
+
+  <div class="flow__grid" role="img" aria-label="Diagram. A browser talks WebSocket to wsrvd. wsrvd talks to your PHP worker over a Unix socket. A controller or queue job sends an HTTP POST to /publish on wsrvd, which delivers it to the browsers in a room.">
+    <div class="node n-browser"><b>{nodes.browser.t}</b><span>{nodes.browser.d}</span></div>
+    <div class="link l-ws"><span class="link__label">WebSocket</span><i class="pkt pkt--r"></i><i class="pkt pkt--l"></i></div>
+    <div class="node n-daemon"><b>{nodes.daemon.t}</b><span>{nodes.daemon.d}</span></div>
+    <div class="link l-ipc"><span class="link__label">Unix socket or TCP</span><i class="pkt pkt--r"></i><i class="pkt pkt--l"></i></div>
+    <div class="node n-worker"><b>{nodes.worker.t}</b><span>{nodes.worker.d}</span></div>
+    <div class="link l-pub"><span class="link__label">HTTP POST /publish, with a token</span><i class="pkt pkt--u"></i></div>
+    <div class="node n-pub"><b>{nodes.publisher.t}</b><span>{nodes.publisher.d}</span></div>
+  </div>
+
+  <ul class="flow__notes">
+    <li><b>Limits are the daemon's job.</b> Origin checks, per-IP and global limits and a bound on every queue and buffer sit in front of your code.</li>
+    <li><b>Restarts are survivable.</b> The worker reconnects after a daemon restart, and the JavaScript client rejoins its rooms.</li>
+    <li><b>Other languages work too.</b> Anything that can call the C ABI can be the worker.</li>
+  </ul>
+</section>
+
+<style>
+  .flow {
+    padding-block: clamp(64px, 12vh, 140px);
+  }
+  .flow h2,
+  :global(.section-h) {
+    max-width: 18ch;
+    margin: 12px 0 0;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(32px, 4.6vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .flow h2 {
+    max-width: 22ch;
+  }
+  .flow h2 .serif {
+    font-size: 1.08em;
+  }
+  .flow__lede {
+    max-width: 58ch;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .flow__grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(120px, 0.7fr) 1.15fr minmax(120px, 0.7fr) 1fr;
+    grid-template-areas:
+      'b l1 d l2 w'
+      '. . lp . .'
+      '. . p . .';
+    align-items: center;
+    margin-top: 56px;
+    padding: clamp(20px, 4vw, 48px);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+  .n-browser { grid-area: b; }
+  .l-ws { grid-area: l1; }
+  .n-daemon { grid-area: d; }
+  .l-ipc { grid-area: l2; }
+  .n-worker { grid-area: w; }
+  .l-pub { grid-area: lp; }
+  .n-pub { grid-area: p; }
+  .node {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    text-align: center;
+  }
+  .node b {
+    color: var(--fg);
+    font: 600 15px var(--display);
+  }
+  .node span {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .n-daemon {
+    border-color: var(--fg);
+  }
+  .link {
+    position: relative;
+    height: 56px;
+  }
+  .link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    right: 6px;
+    height: 1px;
+    background: var(--border);
+  }
+  .link__label {
+    position: absolute;
+    top: calc(50% + 10px);
+    left: 0;
+    right: 0;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .pkt {
+    position: absolute;
+    top: calc(50% - 3px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fg);
+    opacity: 0;
+    animation: pkt-x 2.8s linear infinite;
+  }
+  .pkt--l {
+    animation-name: pkt-xl;
+    animation-delay: 1.4s;
+  }
+  @keyframes pkt-x {
+    0% { left: 0; opacity: 0; }
+    12%, 88% { opacity: 1; }
+    100% { left: calc(100% - 7px); opacity: 0; }
+  }
+  @keyframes pkt-xl {
+    0% { left: calc(100% - 7px); opacity: 0; }
+    12%, 88% { opacity: 0.55; }
+    100% { left: 0; opacity: 0; }
+  }
+  .l-pub::before {
+    left: 50%;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+  }
+  .l-pub .link__label {
+    top: 50%;
+    left: calc(50% + 12px);
+    right: auto;
+    width: max-content;
+    max-width: 220px;
+    text-align: left;
+    transform: translateY(-50%);
+  }
+  .pkt--u {
+    top: auto;
+    left: calc(50% - 3px);
+    animation-name: pkt-y;
+  }
+  @keyframes pkt-y {
+    0% { top: calc(100% - 7px); opacity: 0; }
+    12%, 88% { opacity: 1; }
+    100% { top: 0; opacity: 0; }
+  }
+  .flow__notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .flow__notes b {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--fg);
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pkt {
+      animation: none;
+      opacity: 0;
+    }
+  }
+  @media (max-width: 800px) {
+    .flow__grid {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'b' 'l1' 'd' 'l2' 'w' 'lp' 'p';
+    }
+    .link {
+      height: 84px;
+    }
+    .link::before,
+    .l-pub::before {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+    .link__label,
+    .l-pub .link__label {
+      top: 50%;
+      left: calc(50% + 12px);
+      right: auto;
+      width: max-content;
+      max-width: calc(50% - 16px);
+      text-align: left;
+      transform: translateY(-50%);
+    }
+    .pkt {
+      left: calc(50% - 3px);
+      animation-name: pkt-y;
+    }
+    .pkt--l {
+      animation-name: pkt-yd;
+    }
+    @keyframes pkt-yd {
+      0% { top: 0; opacity: 0; }
+      12%, 88% { opacity: 0.55; }
+      100% { top: calc(100% - 7px); opacity: 0; }
+    }
+    .pkt--r {
+      animation-name: pkt-yd;
+    }
+    .flow__notes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import { docsNav } from '../data/docs-nav';
+
+interface Props {
+  /** Route of the current page, e.g. /docs/laravel */
+  current: string;
+}
+const { current } = Astro.props;
+const docs = await getCollection('docs');
+const titles = new Map(docs.map((d) => [d.id, d.data.title]));
+const more = [
+  { label: 'Decision records (ADRs)', href: '/docs/adr' },
+  { label: 'Engineering lessons', href: '/learn' },
+  { label: 'Benchmarks', href: '/benchmarks' },
+  { label: 'Evidence', href: '/evidence' },
+  { label: 'Changelog', href: '/changelog' },
+];
+const here = (href: string) => (current === href || (href === '/docs/adr' && current.startsWith('/docs/adr')) ? 'page' : undefined);
+---
+
+<nav class="side" aria-label="Documentation">
+  <a class="side__overview" href="/docs" aria-current={here('/docs')}>Overview</a>
+  {
+    docsNav.map((g) => (
+      <section class="side__group">
+        <h2>{g.group}</h2>
+        <ul>
+          {g.items.map((i) => (
+            <li>
+              <a href={`/docs/${i.slug}`} aria-current={here(`/docs/${i.slug}`)}>
+                {i.label ?? titles.get(i.slug) ?? i.slug}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <section class="side__group">
+    <h2>More</h2>
+    <ul>
+      {
+        more.map((m) => (
+          <li>
+            <a href={m.href} aria-current={here(m.href)}>
+              {m.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</nav>
+
+<style>
+  .side {
+    font-size: 14px;
+  }
+  .side__overview,
+  .side a {
+    display: block;
+    position: relative;
+    padding: 6px 12px;
+    border-radius: var(--r-md);
+    color: var(--muted);
+    transition: color 0.15s, background 0.15s;
+  }
+  .side__overview {
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  .side a:hover {
+    color: var(--fg);
+  }
+  .side a[aria-current='page'] {
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  /* amber marks the current page (ADR 0008) */
+  .side a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--amber);
+  }
+  .side__group {
+    margin-bottom: 22px;
+  }
+  .side__group h2 {
+    margin: 0 0 6px;
+    padding: 0 12px;
+    color: var(--faint);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .side ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
