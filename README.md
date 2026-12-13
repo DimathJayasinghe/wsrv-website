@@ -1,6 +1,6 @@
 # wsrv website
 
-Marketing and documentation website for [wsrv](https://github.com/DimathJayasinghe/wsrv): a WebSocket server for PHP with a C++ core. Independent project (not part of any portfolio). Source: [DimathJayasinghe/wsrv-website](https://github.com/DimathJayasinghe/wsrv-website). Astro, static, hosted on Vercel.
+Marketing and documentation website for [wsrv](https://github.com/DimathJayasinghe/wsrv): a WebSocket server for PHP with a C++ core. Independent project (not part of any portfolio). Live: [wsrv-website.vercel.app](https://wsrv-website.vercel.app). Source: [DimathJayasinghe/wsrv-website](https://github.com/DimathJayasinghe/wsrv-website). Astro, static, hosted on Vercel.
 
 ## Run it
 

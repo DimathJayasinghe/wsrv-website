@@ -1,6 +1,6 @@
 # Deployment (Vercel)
 
-Status (2026-12-13): the repository exists and is pushed (github.com/DimathJayasinghe/wsrv-website, branch `main`). The Vercel project is not created yet: the Vercel connector on the build machine has no grant for the team, so the project has to be created either after the owner approves that grant or by importing the repository in the Vercel dashboard (https://vercel.com/new/clone?repository-url=https://github.com/DimathJayasinghe/wsrv-website). Nothing is deployed until then.
+Status (2026-12-13): deployed. The repository is github.com/DimathJayasinghe/wsrv-website (public, branch `main`) and the production site is https://wsrv-website.vercel.app, created by importing the repository in the Vercel dashboard (team Dimath Jayasinghe's projects, Hobby, Astro preset). Every push to `main` deploys. No custom domain yet. Checked live after the first deploy: latest build served, `robots.txt`, `sitemap-index.xml`, canonical links and `/agent-prompt.txt` use the real origin (none carries `wsrv.example`), `/pagefind/pagefind.js` serves, `.html` and trailing-slash URLs redirect (308), unknown paths 404, security headers present.
 
 ## What gets deployed
 

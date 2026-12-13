@@ -84,5 +84,7 @@ Ruling: every docs table gets `data-label` on its cells (rehypeLabelCells, teste
 Ruling: touch targets are 44 px (nav icons, search, tabs, footer and docs-footer links, hero tag, prompt buttons), 40 px for copy buttons inside code blocks — why: 44 px would cover the first code line; 40 px clears WCAG 2.5.8 (24 px) with room — if wrong: raise `.prose .copy` min-height.
 Ruling: `.table-wrap` is `position: relative` — why: the hidden `.sr-only` header label of an empty table header escaped the overflow clip and made /docs/php 263 px wider than a 360 px phone — if wrong: none.
 Ruling: the site origin is `SITE_URL`, else `VERCEL_PROJECT_PRODUCTION_URL`, else the placeholder (scripts/site-url.mjs, tested) — why: the agent prompt and canonicals must never ship `wsrv.example`, even before a domain is chosen — if wrong: on previews the canonical points at the production URL, which is the usual choice.
-Open: Vercel project creation is blocked on the owner approving the connector's team access (or importing the repo from the dashboard); nothing is deployed.
+Open (closed 2026-12-13): Vercel project creation was blocked on the connector grant; resolved by the dashboard import above.
 Open: no real-device and no screen-reader pass (docs/UX_AUDIT.md).
+Ruling: deployed by importing the repo in the Vercel dashboard (production https://wsrv-website.vercel.app, Hobby team), because the Vercel connector on the build machine never received the team grant — why: the owner asked to deploy and to use Chrome; the identity-verification email code was entered by the owner — if wrong: none; the project can be managed from the dashboard.
+Open: no custom domain; when one is attached set SITE_URL to it (canonicals, sitemap and the agent prompt follow).
