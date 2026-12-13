@@ -1,0 +1,123 @@
+---
+// "Use wsrv with an AI agent": the brief, how to use it, what it makes the agent do and not do. Hand-written (not synced);
+// the brief itself is src/data/agent-prompt.ts, checked against the synced docs by a test.
+import Docs from '../../layouts/Docs.astro';
+import { agentOneLiner, agentPrompt } from '../../data/agent-prompt';
+
+const origin = Astro.site?.href ?? '';
+const prompt = agentPrompt(origin);
+const oneLiner = agentOneLiner(origin);
+const lines = prompt.split('\n').length;
+const sections = [...prompt.matchAll(/^## (\d+)\. (.+)$/gm)].map((m) => ({ n: m[1], title: m[2] }));
+const headings = [
+  { depth: 2, slug: 'use-it', text: 'Use it' },
+  { depth: 2, slug: 'what-the-agent-does', text: 'What the agent does' },
+  { depth: 2, slug: 'when-it-asks-you', text: 'When it asks you first' },
+  { depth: 2, slug: 'where-the-brief-is-blunt', text: 'Where the brief is blunt' },
+  { depth: 2, slug: 'the-prompt', text: 'The prompt' },
+  { depth: 2, slug: 'review-the-result', text: 'Review the result' },
+];
+---
+
+<Docs
+  title="Use wsrv with an AI agent"
+  description="One prompt that briefs a coding agent on what wsrv is and cannot do, then has it inspect your project, install wsrv by a documented path and prove it works."
+  path="/docs/ai-agents"
+  headings={headings}
+  eyebrow="Guide"
+  lede
+>
+  <p>
+    A coding agent follows a precise brief well and guesses flags badly. This page gives you a brief for wsrv: what it is, what it can and cannot do, how the agent should inspect your project, which documented path to take, how to wire it in, and how to prove it works. Every command in the brief is quoted from these docs, and a test in this site's repository checks that each one still appears in them.
+  </p>
+
+  <h2 id="use-it">Use it</h2>
+  <p>Pick one.</p>
+  <ol>
+    <li>
+      <strong>Paste the prompt.</strong> Open your agent in the folder of the project you want to change, and paste it.
+      <p class="actions">
+        <button class="btn btn--pill" type="button" data-agent-copy="prompt" data-url="/agent-prompt.txt" hidden>Copy the prompt</button>
+        <a href="/agent-prompt.txt">Open it as plain text</a>
+      </p>
+    </li>
+    <li>
+      <strong>Point an agent at the URL.</strong> If it can fetch pages, this is enough:
+      <div class="code" data-lang="text"><pre><code id="agent-oneliner">{oneLiner}</code></pre></div>
+    </li>
+    <li>
+      <strong>Hand it the documentation.</strong> <a href="/llms.txt">llms.txt</a> indexes every page with a one-line description, and <a href="/llms-full.txt">llms-full.txt</a> is all of the documentation in one file.
+    </li>
+  </ol>
+
+  <h2 id="what-the-agent-does">What the agent does</h2>
+  <p>The brief has {sections.length} sections, in the order the agent should work:</p>
+  <ol>
+    {sections.map((s) => <li>{s.title}</li>)}
+  </ol>
+  <p>
+    It chooses exactly one of five paths: Laravel Echo, your own rooms in Laravel, plain PHP, publish-only from a controller or job, or <em>stop</em>, because wsrv is the wrong tool for the project. It then reads the guide for that path instead of working from memory, and reports real output from each check rather than saying it works.
+  </p>
+
+  <h2 id="when-it-asks-you">When it asks you first</h2>
+  <ul>
+    <li>Before it replaces a WebSocket stack the project already has (Reverb, Pusher, Soketi, Ratchet, Workerman, Swoole).</li>
+    <li>Before it changes production or deployment configuration, CI, or anything outside the project.</li>
+    <li>Before it adds a Composer dependency other than <code>wsrv/client</code>.</li>
+  </ul>
+  <p>It is also told never to commit, print or log the publish token, never to expose the publish or admin port, and to use <code>--allow-missing-origin=true</code> only for a local test.</p>
+
+  <h2 id="where-the-brief-is-blunt">Where the brief is blunt</h2>
+  <p>The brief states wsrv's limits before it lets the agent start, so an agent can tell you early that wsrv is not the right fit:</p>
+  <ul>
+    <li>The daemon is Linux only.</li>
+    <li>Delivery is at most once, with no replay after a reconnect.</li>
+    <li>There is no built-in message backplane between nodes.</li>
+    <li>Workers are PHP only, and the JavaScript client is not on npm.</li>
+    <li>With Laravel, one daemon serves one of the two ways at a time.</li>
+    <li>It does not promise a speedup. The benchmarks are from one laptop, and with one CPU wsrv trailed Workerman and Swoole on echo throughput: <a href="/benchmarks">read them</a>.</li>
+  </ul>
+
+  <h2 id="the-prompt">The prompt</h2>
+  <p>{lines} lines. The links in it use this site's address, <code>{origin.replace(/\/$/, '')}</code>.</p>
+  <div class="prompt-box" tabindex="0" role="region" aria-label="The prompt, scrollable">
+    <div class="code" data-lang="text"><pre><code>{prompt}</code></pre></div>
+  </div>
+
+  <h2 id="review-the-result">Review the result</h2>
+  <p>
+    Treat what the agent produces like a pull request: read the diff, run the checks from step 4 of the brief yourself once, and keep tokens out of version control. If it reports success without real output, ask for the output. This brief has not been measured against particular agents, and agents still make mistakes: if one gets something wrong because the brief or the docs were unclear, <a href="https://github.com/DimathJayasinghe/wsrv/issues" rel="noopener">open an issue</a>.
+  </p>
+</Docs>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin: 12px 0 0;
+  }
+  .prompt-box {
+    max-height: min(70vh, 620px);
+    overflow: auto;
+    border-radius: var(--r-lg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .prompt-box :global(.code) {
+    margin: 0;
+  }
+  .prompt-box :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prompt-box:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import '../../scripts/agent-copy.ts';
+</script>

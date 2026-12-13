@@ -29,6 +29,7 @@ export async function GET(context: APIContext) {
     `- [Evidence](${abs('/evidence')}): what was checked, how to check it yourself, and what is not evidenced.`,
     `- [Decision records](${abs('/docs/adr')}): every structural decision with its context.`,
     `- [Lessons](${abs('/learn')}): engineering lessons written while the project was built.`,
+    `- [Add wsrv with an AI agent](${abs('/docs/ai-agents')}): a one-shot brief for a coding agent, also as plain text at ${abs('/agent-prompt.txt')}.`,
     `- [Full documentation in one file](${abs('/llms-full.txt')})`,
     '',
   );

@@ -1,17 +1,54 @@
-// Landing page behaviour: hero parallax, console scaling, word reveal, quickstart tabs, copy buttons,
+// Landing page behaviour: hero parallax, console scaling, letter reveal, quickstart tabs, copy buttons,
 // and the gated hero video (ADR 0004). One rAF-throttled passive scroll handler. Maths is in landing-math.ts.
-import { copyOpacity, heroProgress, revealProgress, shouldLoadVideo, wordLocal, wordStyle } from './landing-math';
+import { cloakOpacity, copyOpacity, heroProgress, revealProgress, shouldLoadVideo, letterLocal, wordStyle } from './landing-math';
+import { shouldRunCloak } from './cloak-math';
+import { damp } from './reveal-math';
+import { initReveal } from './reveal';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hero = document.getElementById('hero');
 const copy = document.getElementById('copy');
 const wrap = document.getElementById('dashwrap');
 const quote = document.getElementById('words');
-const words = [...document.querySelectorAll<HTMLElement>('#words .w')];
+const letters = [...document.querySelectorAll<HTMLElement>('#words .l')];
+const cloakCanvas = document.getElementById('cloak') as HTMLCanvasElement | null;
+const cloakStage = hero?.querySelector<HTMLElement>('.pin') ?? null;
 
 /** Scale the 1024px console panel to its wrapper. */
 function scaleConsole() {
   if (wrap) wrap.style.setProperty('--k', String(wrap.clientWidth / 1024));
+}
+
+// The sentence lights up letter by letter toward the scroll position, with a short ease so a notched mouse wheel looks as
+// smooth as a trackpad. The colour is the only thing that changes (never opacity), and only letters whose step changed are written.
+const LIGHT_STEPS = 46; // 47 steps of lightness: no visible banding, far fewer writes
+const LIGHT_SOFT = 6; // letters part-lit at once: the front of the wave
+const lightColor = Array.from({ length: LIGHT_STEPS + 1 }, (_, s) => wordStyle(s / LIGHT_STEPS).color);
+let wordPr = -1;
+let wordTarget = 0;
+let wordLast = 0;
+let wordLoop = false;
+const lightStep: number[] = [];
+function paintWords(pr: number) {
+  const n = letters.length;
+  for (let i = 0; i < n; i++) {
+    const step = Math.round(letterLocal(pr, i, n, LIGHT_SOFT) * LIGHT_STEPS);
+    if (lightStep[i] !== step) {
+      lightStep[i] = step;
+      letters[i].style.color = lightColor[step];
+    }
+  }
+}
+function wordStep(now: number) {
+  wordPr = damp(wordPr, wordTarget, wordLast ? now - wordLast : 1000 / 60, 120);
+  wordLast = now;
+  if (Math.abs(wordTarget - wordPr) < 0.0008) wordPr = wordTarget;
+  paintWords(wordPr);
+  if (wordPr !== wordTarget) requestAnimationFrame(wordStep);
+  else {
+    wordLoop = false;
+    wordLast = 0;
+  }
 }
 
 function frame() {
@@ -21,16 +58,21 @@ function frame() {
     copy.style.transform = `translate3d(0, ${-200 * t}px, 0)`;
     copy.style.opacity = String(copyOpacity(t));
     wrap.style.transform = `translate3d(0, ${-250 * t}px, 0)`;
+    cloakStage?.style.setProperty('--cloak-o', cloakOpacity(t).toFixed(3)); // read by landing.css and cloak.ts
   }
-  if (!reduce && quote && words.length) {
+  if (!reduce && quote && letters.length) {
     const r = quote.getBoundingClientRect();
     let pr = revealProgress(r.top, r.height, innerHeight);
-    // at the very bottom of the page the last words must be lit however short the page is
+    // at the very bottom of the page the last letters must be lit however short the page is
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) pr = 1;
-    words.forEach((w, i) => {
-      const s = wordStyle(wordLocal(pr, i, words.length));
-      w.style.color = s.color;
-    });
+    wordTarget = pr;
+    if (wordPr < 0) {
+      wordPr = pr; // first frame: show where the page already is, do not animate from nothing
+      paintWords(pr);
+    } else if (!wordLoop && wordPr !== wordTarget) {
+      wordLoop = true;
+      requestAnimationFrame(wordStep);
+    }
   }
 }
 
@@ -94,6 +136,9 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
   });
 });
 
+// Scroll reveals run once the tabs are built, so a tab strip that only appears with JavaScript is measured in its final place.
+initReveal();
+
 // Hero video: inserted after load, only when the gate says so (ADR 0004). No clip exists yet, so the slot is absent.
 const slot = document.getElementById('video-slot');
 if (slot) {
@@ -118,5 +163,21 @@ if (slot) {
     };
     if (document.readyState === 'complete') insert();
     else addEventListener('load', insert, { once: true });
+  }
+}
+
+// Hero cloak: the glare as a cloud of soft lights that parts around the pointer (cloak.ts). Fetched only when the gate allows it,
+// after load and when the browser is idle, so it never competes with the first paint.
+if (cloakCanvas && cloakStage && hero) {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (shouldRunCloak({ reducedMotion: reduce, saveData: conn?.saveData === true, effectiveType: conn?.effectiveType })) {
+    const boot = () => {
+      const run = () =>
+        import('./cloak').then((m) => m.startCloak({ canvas: cloakCanvas, stage: cloakStage, hero, glare: hero.querySelector<HTMLElement>('.fallback') }));
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 });
+      else setTimeout(run, 300);
+    };
+    if (document.readyState === 'complete') boot();
+    else addEventListener('load', boot, { once: true });
   }
 }

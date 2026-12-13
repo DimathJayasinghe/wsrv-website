@@ -1,6 +1,5 @@
 ---
 // What you get, from the README's "What you get" list. Counts come from facts.ts.
-import Icon from '../Icon.astro';
 import { evidence } from '../../data/facts';
 
 const cards = [
@@ -45,8 +44,7 @@ const cards = [
 ---
 
 <section class="feat container" id="features" aria-labelledby="feat-title">
-  <p class="eyebrow">What you get</p>
-  <h2 id="feat-title" class="section-h">Small to run. <span class="serif">Serious</span> underneath.</h2>
+  <h2 id="feat-title" class="section-h">What ships with wsrv</h2>
   <ul class="feat__grid">
     {
       cards.map((c) => (
@@ -54,7 +52,6 @@ const cards = [
           <a href={c.href}>
             <h3>{c.t}</h3>
             <p>{c.d}</p>
-            <span class="feat__go">Read more <Icon name="arrow-right" size={14} /></span>
           </a>
         </li>
       ))
@@ -65,9 +62,6 @@ const cards = [
 <style>
   .feat {
     padding-block: clamp(64px, 12vh, 140px);
-  }
-  .feat h2 :global(.serif) {
-    font-size: 1.08em;
   }
   .feat__grid {
     display: grid;
@@ -85,7 +79,7 @@ const cards = [
     flex-direction: column;
     gap: 10px;
     height: 100%;
-    min-height: 200px;
+    min-height: 180px;
     padding: 28px;
     border: 1px solid var(--hairline);
     border-radius: var(--r-xl);
@@ -105,18 +99,6 @@ const cards = [
     color: var(--muted);
     font-size: 15px;
     line-height: 1.6;
-  }
-  .feat__go {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: auto;
-    color: var(--faint);
-    font-size: 13px;
-    transition: color 0.2s;
-  }
-  a:hover .feat__go {
-    color: var(--fg);
   }
   @media (max-width: 900px) {
     .feat__grid {

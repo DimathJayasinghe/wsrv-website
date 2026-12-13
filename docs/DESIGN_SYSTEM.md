@@ -1,11 +1,11 @@
 # Design system
 
-The single reference for how the site looks and moves. `src/styles/tokens.css` is the code; this file explains it. Change both together. Decisions behind it: ADR 0006 (dark only), 0008 (amber), 0004 (hero video).
+The single reference for how the site looks and moves. `src/styles/tokens.css` is the code; this file explains it. Change both together. Decisions behind it: ADR 0006 (dark only), 0008 (amber), 0009 (quiet chrome), 0004 (hero video).
 
 ## Principles
-1. **Monochrome and calm.** Pure black ground, crisp white type, one serif italic accent word per section. Amber means "live or current" and nothing else.
+1. **Monochrome and calm.** Pure black ground, crisp white type, one serif italic accent word, in the hero headline and the thesis sentence only (ADR 0009). Amber means "live or current" and nothing else.
 2. **Product first.** Show real figures and real commands. Illustrations are labelled.
-3. **Light on devices.** CSS over JS, no framework, transforms and opacity for motion, no `backdrop-filter` under 900px.
+3. **Light on devices.** CSS over JS, no framework, transforms and opacity for motion, no `backdrop-filter` anywhere (ADR 0009).
 4. **Readable.** AA contrast, 16px body, visible focus, keyboard operable, reduced motion honoured.
 
 ## Colour
@@ -34,7 +34,7 @@ Brand colours (Ink `#0B1220`, Signal amber `#FFB020`, White) come from the wsrv 
 |---|---|---|
 | Body, UI | Inter variable | 400 to 700, latin subset, preloaded |
 | Display (headings, numbers) | Inter Tight variable | weight 600, letter-spacing `-0.04em` to `-0.045em`, `text-wrap: balance` |
-| Accent | Instrument Serif italic | `.serif`; one word or short phrase per section; 1.06 to 1.08em |
+| Accent | Instrument Serif italic | `.serif`; hero headline and thesis only; 1.1em |
 | Code | system mono stack | no download |
 
 A metric-matched `Inter Fallback` (Arial with size and metric overrides) limits layout shift while the web fonts load.
@@ -51,12 +51,11 @@ Scale: hero h1 `clamp(48px, 7.6vw, 104px)` / 1.02; page h1 `clamp(36px, 5.2vw, 6
 - Ease: `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease`). Entrance: `.in` with `--y`, `--d`, `--t` custom properties, CSS only, applied to children. Parallax transforms are applied to wrappers by script, never to the same element as an entrance animation.
 - Durations: hover 150 to 200ms; entrance 500 to 800ms; ambient drift 18s alternate; word reveal tied to scroll.
 - Allowed properties: `transform`, `opacity`. Avoid animating layout.
-- `prefers-reduced-motion: reduce` disables `.in`, drift, flow animation, parallax, word reveal (all words white), the live-dot pulse and cross-document view transitions.
+- `prefers-reduced-motion: reduce` disables `.in`, drift, flow animation, parallax, letter reveal (all letters white) and cross-document view transitions.
 - Cross-document page transitions use the CSS `@view-transition` rule; no router script.
 
 ## Surfaces
-- **Liquid glass** (`.liquid-glass`): exact recipe from the Sightline reference: `rgba(255,255,255,.01)` fill, `blur(4px)`, inset highlight, and a 1.4px masked gradient border. Dropped to a plain fill under 900px.
-- **Smoked glass** (the landing console): `rgba(8,8,8,.72)`, `blur(22px) saturate(1.2)`, 1px white-at-12% ring, deep shadow. Under 900px: solid `rgba(8,8,8,.92)`, no blur.
+- **Quiet surface** (`.quiet`, also the landing console and the secondary buttons): `--card-2` fill, inset 1px `--hairline` ring. No blur, no gradient border, no glow (ADR 0009). The nav bar is an opaque `rgba(0,0,0,.96)`.
 - **Cards**: `--card` fill, 1px `--hairline` border, radius 12.
 - Shadows are used only on the console and menus; never on the logo.
 

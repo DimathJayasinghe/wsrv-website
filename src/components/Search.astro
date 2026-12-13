@@ -164,6 +164,7 @@ import Icon from './Icon.astro';
     return pagefind;
   }
 
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   // Pagefind indexes file paths (/docs/laravel.html); the site serves clean URLs.
   const clean = (url: string) => url.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || '/';
   const kindOf = (url: string) =>
@@ -196,11 +197,12 @@ import Icon from './Icon.astro';
       results.innerHTML = '<p class="search__empty">No results.</p>';
       return;
     }
+    // Titles and URLs come from page content, so they are escaped; the excerpt is Pagefind's own markup (it escapes the text and adds <mark>).
     results.innerHTML = data
-      .map(
-        (d, i) =>
-          `<a class="search__item" href="${clean(d.url)}" aria-selected="${i === 0}"><span class="search__title">${d.meta.title ?? d.url}<span class="search__kind">${kindOf(clean(d.url))}</span></span><p class="search__excerpt">${d.excerpt}</p></a>`,
-      )
+      .map((d, i) => {
+        const href = clean(d.url);
+        return `<a class="search__item" href="${esc(href)}" aria-selected="${i === 0}"><span class="search__title">${esc(d.meta.title ?? d.url)}<span class="search__kind">${kindOf(href)}</span></span><p class="search__excerpt">${d.excerpt}</p></a>`;
+      })
       .join('');
   }
 

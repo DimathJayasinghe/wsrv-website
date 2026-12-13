@@ -1,12 +1,14 @@
 ---
 // The scroll-lit sentence. Adapted from the wsrv getting-started guide (ADR 0005: a true sentence, no testimonial).
-// Words are rendered here so the text is complete without JavaScript; landing.ts dims and lights them.
+// Letters are rendered here so the text is complete without JavaScript; landing.ts dims and lights them one by one.
+// The letters are hidden from assistive tech and the sentence is read once, whole, from a visually hidden copy.
 import { splitQuote } from '../../scripts/landing-math';
 import { evidence, memory } from '../../data/facts';
 
 const quote =
   'A *small daemon* holds the connections; your PHP code is a normal worker that reacts to events and sends replies. PHP never holds a socket open, so a slow handler cannot block the others.';
 const words = splitQuote(quote);
+const plain = words.map((w) => w.text).join(' ');
 const stats = [
   { n: String(evidence.autobahnCases.value), l: 'Autobahn cases passed', d: `${evidence.autobahnFailed.value} failed`, href: '/evidence', src: evidence.autobahnCases },
   { n: String(evidence.fuzzTargets.value), l: 'fuzz targets', d: 'libFuzzer, on every change', href: '/evidence', src: evidence.fuzzTargets },
@@ -16,7 +18,10 @@ const stats = [
 
 <section id="thesis" class="thesis container" aria-label="What wsrv does">
   <p id="words" class="thesis__q">
-    {words.map((w) => <><span class={`w ${w.serif ? 'serif' : ''}`}>{w.text}</span>{' '}</>)}
+    <span class="sr-only">{plain}</span>
+    <span aria-hidden="true">
+      {words.map((w) => <><span class={`w ${w.serif ? 'serif' : ''}`}>{Array.from(w.text).map((ch) => <span class="l">{ch}</span>)}</span>{' '}</>)}
+    </span>
   </p>
   <p class="thesis__src">Adapted from the <a href="/docs/getting-started">getting-started guide</a>.</p>
   <ul class="thesis__stats">
@@ -52,8 +57,8 @@ const stats = [
     font-size: 1.1em;
     letter-spacing: -0.01em;
   }
-  /* JavaScript turns this on; without it every word stays white (landing.ts). */
-  :global(.reveal) .w {
+  /* JavaScript turns this on; without it every letter stays white (landing.ts). */
+  :global(.reveal) .l {
     color: var(--faint); /* dim state of the reveal: --faint, never --dim (contrast) */
   }
   .thesis__src {

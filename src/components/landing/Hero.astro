@@ -16,16 +16,15 @@ const video = site.heroVideo;
         <div class="fallback"></div>
         {video && <div id="video-slot" data-webm={video.webm} data-mp4={video.mp4} data-poster={video.poster} />}
       </div>
+      <canvas id="cloak" class="cloak"></canvas>
       <div class="shade"></div>
     </div>
   </div>
 
   <div class="stage">
     <div id="copy">
-      <a class="tag liquid-glass in" style="--t:0.1s" href={`/changelog#${release.version}`}>
-        <span class="tag__new">New</span>
-        <span class="tag__text"><span class="live-dot" aria-hidden="true"></span>wsrv {release.version} is out</span>
-        <Icon name="arrow-right" size={14} />
+      <a class="tag in" style="--t:0.1s" href={`/changelog#${release.version}`}>
+        <span class="live-dot" aria-hidden="true"></span>wsrv {release.version}, what changed <Icon name="arrow-right" size={14} />
       </a>
       <h1 id="hero-title" class="in" style="--t:0.2s;--y:28px">
         Thousands of sockets.<br />One small <span class="serif">daemon.</span>
@@ -33,9 +32,14 @@ const video = site.heroVideo;
       <p class="sub in" style="--t:0.35s">wsrv holds your WebSocket connections in a C++ daemon, so your PHP stays plain PHP.</p>
       <div class="cta in" style="--t:0.5s">
         <a class="btn btn--pill" href="/docs/getting-started">Get started <Icon name="arrow-right" size={16} /></a>
-        <a class="btn btn--pill btn--glass liquid-glass" href="#quickstart">Run it with Docker</a>
+        <a class="btn btn--pill btn--quiet quiet" href="#quickstart">Run it with Docker</a>
       </div>
-      <ul class="meta in" style="--t:0.65s" aria-label="At a glance">
+      <p class="vibe in" style="--t:0.58s">
+        <span class="vibe__q">Building with an AI agent?</span>
+        <button class="vibe__btn" type="button" data-agent-copy="prompt" data-url="/agent-prompt.txt" hidden><span class="vibe__glyph" aria-hidden="true">&gt;_</span>Copy the install prompt</button>
+        <a class="vibe__btn" href="#agents" data-agent-fallback><span class="vibe__glyph" aria-hidden="true">&gt;_</span>See the install prompt</a>
+      </p>
+      <ul class="meta in" style="--t:0.7s" aria-label="At a glance">
         <li>Apache-2.0</li>
         <li>PHP 8.2+</li>
         <li>Linux x86-64 and arm64</li>

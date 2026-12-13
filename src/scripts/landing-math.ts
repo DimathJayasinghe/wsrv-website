@@ -9,6 +9,9 @@ export const heroProgress = (rectTop: number, height: number): number => clamp(-
 /** Hero copy opacity: fully faded by half way through the hero. */
 export const copyOpacity = (t: number): number => 1 - clamp(t / 0.5);
 
+/** Hero dust opacity: gone by 18 percent of the hero, before the console rises over the glare and the dots show through it. */
+export const cloakOpacity = (t: number): number => 1 - clamp(t / 0.18);
+
 /**
  * Word-reveal progress: starts when the paragraph's top reaches the bottom of the viewport and
  * finishes when its bottom reaches 70 percent of the viewport height.
@@ -16,12 +19,16 @@ export const copyOpacity = (t: number): number => 1 - clamp(t / 0.5);
 export const revealProgress = (rectTop: number, rectHeight: number, vh: number): number =>
   clamp((vh - rectTop) / (vh * 0.3 + rectHeight));
 
-/** Progress of word i of n, so words light up in reading order. */
-export const wordLocal = (pr: number, i: number, n: number): number => clamp(pr * n - i); // same as (pr - i/n) * n, without the float error at pr = 1
+/**
+ * Progress of letter i of n, so the sentence lights up letter by letter in reading order. `soft` is the width of the
+ * front in letters: about that many letters are part-lit at once, which reads as a wave, not a hard edge.
+ * At pr = 0 nothing is lit and at pr = 1 every letter is (the front runs `soft` letters past the end).
+ */
+export const letterLocal = (pr: number, i: number, n: number, soft: number): number => clamp((pr * (n + soft) - i) / soft);
 
 /**
- * Visual state of a word at local progress 0..1: from --faint grey (#8A8A8A, 5.9:1 on black) up to white.
- * Opacity is never lowered: a dimmed word must stay readable (WCAG AA), so only the grey changes.
+ * Visual state of a letter at local progress 0..1: from --faint grey (#8A8A8A, 5.9:1 on black) up to white.
+ * Opacity is never lowered: a dimmed letter must stay readable (WCAG AA), so only the grey changes.
  */
 export const wordStyle = (local: number): { color: string } => ({
   color: `hsl(0 0% ${54 + 46 * local}%)`,

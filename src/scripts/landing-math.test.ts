@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyOpacity, heroProgress, revealProgress, shouldLoadVideo, splitQuote, wordLocal, wordStyle } from './landing-math.ts';
+import { cloakOpacity, copyOpacity, heroProgress, revealProgress, shouldLoadVideo, letterLocal, splitQuote, wordStyle } from './landing-math.ts';
 
 test('heroProgress is how far the hero has scrolled, clamped to 0..1', () => {
   assert.equal(heroProgress(-450, 900), 0.5);
@@ -21,11 +21,27 @@ test('revealProgress starts when the paragraph top reaches the viewport bottom a
   assert.ok(mid > 0 && mid < 1);
 });
 
-test('wordLocal lights words in reading order', () => {
-  assert.equal(wordLocal(0.5, 0, 10), 1);
-  assert.equal(wordLocal(0.05, 5, 10), 0);
-  assert.equal(wordLocal(0, 0, 10), 0);
-  assert.equal(wordLocal(1, 9, 10), 1);
+test('letterLocal lights letters in reading order, none at the start and all at the end', () => {
+  const n = 190;
+  for (const soft of [1, 6]) {
+    for (let i = 0; i < n; i++) {
+      assert.equal(letterLocal(0, i, n, soft), 0, `start, letter ${i}`);
+      assert.equal(letterLocal(1, i, n, soft), 1, `end, letter ${i}`);
+    }
+  }
+  for (let k = 1; k <= 20; k++) {
+    const pr = k / 21;
+    for (let i = 1; i < n; i++) assert.ok(letterLocal(pr, i - 1, n, 6) >= letterLocal(pr, i, n, 6), `an earlier letter is never darker (pr ${pr}, letter ${i})`);
+  }
+});
+
+test('letterLocal carries a soft front: a few letters are part-lit at once, not one hard edge', () => {
+  const n = 190;
+  const mid = Array.from({ length: n }, (_, i) => letterLocal(0.5, i, n, 6));
+  const partial = mid.filter((v) => v > 0 && v < 1).length;
+  assert.ok(partial >= 4 && partial <= 7, `part-lit letters: ${partial}`);
+  assert.equal(mid[0], 1);
+  assert.equal(mid[n - 1], 0);
 });
 
 test('wordStyle maps local progress to a grey that never drops below readable contrast', () => {
@@ -59,4 +75,12 @@ test('shouldLoadVideo only on wide screens with motion allowed, data not saved, 
   assert.equal(shouldLoadVideo({ ...ok, effectiveType: '3g' }), false);
   assert.equal(shouldLoadVideo({ ...ok, effectiveType: '2g' }), false);
   assert.equal(shouldLoadVideo({ ...ok, effectiveType: '4g' }), true);
+});
+
+test('cloakOpacity: full at the top, gone before the console reaches the glare, monotonic between', () => {
+  assert.equal(cloakOpacity(0), 1);
+  assert.equal(cloakOpacity(0.18), 0);
+  assert.equal(cloakOpacity(0.6), 0);
+  assert.ok(cloakOpacity(0.05) < 1 && cloakOpacity(0.05) > cloakOpacity(0.1) && cloakOpacity(0.1) > 0);
+  assert.ok(cloakOpacity(0.18) <= copyOpacity(0.18), 'dust goes before the headline does');
 });

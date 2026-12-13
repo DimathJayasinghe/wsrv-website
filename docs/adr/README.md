@@ -15,5 +15,6 @@ Format: Status, Date, Context, Decision, Consequences, Spec link. Keep each unde
 | [0006](0006-dark-only-v1.md) | Dark theme only in v1 | Accepted |
 | [0007](0007-custom-layouts-not-starlight.md) | Custom layouts, not Starlight | Accepted |
 | [0008](0008-amber-as-live-signal.md) | Amber is the "live" signal and nothing else | Accepted |
+| [0009](0009-quiet-chrome.md) | Quiet chrome: no glass, one serif accent, motion only where it means something | Accepted |
 
 Add a record when you: add a dependency, change how content flows in, change a rule in `CLAUDE.md`, or choose between two real options. Copy the shape of the nearest record.

@@ -1,10 +1,12 @@
 ---
-// Three ways in, from docs/GETTING_STARTED.md. All panels are visible without JavaScript;
+// Three ways in, from docs/GETTING_STARTED.md, and a fourth for people who build with an AI agent (src/data/agent-prompt.ts). All panels are visible without JavaScript;
 // landing.ts turns them into tabs and reveals the copy buttons.
 import { Code } from 'astro:components';
 import { release } from '../../data/facts';
+import { agentOneLiner } from '../../data/agent-prompt';
 
-type Lang = 'sh' | 'php';
+type Lang = 'sh' | 'php' | 'text';
+const origin = Astro.site?.href ?? '';
 const tabs: { id: string; label: string; blurb: string; lang: Lang; code: string; more: { href: string; label: string } }[] = [
   {
     id: 'docker',
@@ -45,12 +47,19 @@ BROADCAST_CONNECTION=wsrv
 php artisan wsrv:echo`,
     more: { href: '/docs/laravel-echo', label: 'Laravel Echo on wsrv' },
   },
+  {
+    id: 'agent',
+    label: 'AI agent',
+    blurb: 'Building with a coding agent? Hand it one prompt. It inspects your project, picks the documented path, installs wsrv and proves it works.',
+    lang: 'text',
+    code: agentOneLiner(origin),
+    more: { href: '/docs/ai-agents', label: 'How the prompt works' },
+  },
 ];
 ---
 
 <section class="qs container" id="quickstart" aria-labelledby="qs-title" data-tabs>
-  <p class="eyebrow">Quickstart</p>
-  <h2 id="qs-title" class="section-h">Running in <span class="serif">minutes.</span></h2>
+  <h2 id="qs-title" class="section-h">Running in minutes.</h2>
   <p class="qs__lede">Pick what you have. Every path ends with something you can see working.</p>
 
   <div class="qs__tabs" role="tablist" aria-label="Quickstart path">
@@ -59,13 +68,16 @@ php artisan wsrv:echo`,
 
   {
     tabs.map((t, i) => (
-      <div class="qs__panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-panel={i === 0 ? '' : undefined}>
+      <div class="qs__panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-panel={i === 0 ? '' : undefined} data-wrap={t.id === 'agent' ? '' : undefined}>
         <p class="qs__blurb">{t.blurb}</p>
         <div class="qs__code">
           <Code code={t.code} lang={t.lang} theme="github-dark-default" />
           <button class="qs__copy" type="button" hidden data-copy>Copy</button>
         </div>
-        <a class="qs__more" href={t.more.href}>{t.more.label} →</a>
+        <div class="qs__foot">
+          <a class="qs__more" href={t.more.href}>{t.more.label} →</a>
+          {t.id === 'agent' && <button class="qs__full" type="button" data-agent-copy="prompt" data-url="/agent-prompt.txt" hidden>Copy the full prompt</button>}
+        </div>
       </div>
     ))
   }
@@ -74,9 +86,6 @@ php artisan wsrv:echo`,
 <style>
   .qs {
     padding-block: clamp(64px, 12vh, 140px);
-  }
-  .qs h2 :global(.serif) {
-    font-size: 1.08em;
   }
   .qs__lede {
     margin: 20px 0 0;
@@ -91,7 +100,7 @@ php artisan wsrv:echo`,
     width: max-content;
     max-width: 100%;
     border: 1px solid var(--hairline);
-    border-radius: var(--r-pill);
+    border-radius: var(--r-lg);
     background: var(--card);
   }
   [data-ready] .qs__tabs {
@@ -99,11 +108,20 @@ php artisan wsrv:echo`,
   }
   .qs__tab {
     padding: 8px 18px;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-md);
     color: var(--muted);
     font-size: 14px;
     font-weight: 500;
+    white-space: nowrap;
     transition: color 0.15s, background 0.15s;
+  }
+  @media (max-width: 420px) {
+    .qs__tabs {
+      gap: 2px;
+    }
+    .qs__tab {
+      padding: 8px 10px;
+    }
   }
   .qs__tab:hover {
     color: var(--fg);
@@ -155,17 +173,49 @@ php artisan wsrv:echo`,
   .qs__copy:hover {
     color: var(--fg);
   }
+  /* the one-line instruction is prose, not a command: wrap it instead of scrolling sideways */
+  .qs__panel[data-wrap] .qs__code :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .qs__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 16px;
+  }
+  .qs__full {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--fg);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .qs__full[hidden] {
+    display: none;
+  }
+  .qs__full:hover {
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.09);
+  }
   .qs__more {
     display: inline-block;
-    margin-top: 16px;
     color: var(--fg);
     font-size: 14px;
     text-decoration: underline;
     text-decoration-color: rgba(255, 255, 255, 0.3);
     text-underline-offset: 3px;
   }
-  /* without JavaScript the three panels stack, so separate them */
+  /* without JavaScript the panels stack, so separate them */
   .qs:not([data-ready]) .qs__panel {
     margin-top: 40px;
   }
 </style>
+
+<script>
+  import '../../scripts/agent-copy.ts';
+</script>

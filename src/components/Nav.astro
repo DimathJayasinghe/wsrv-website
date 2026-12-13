@@ -54,10 +54,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .nav--bar {
     position: sticky;
     top: 0;
-    background: rgba(0, 0, 0, 0.82);
+    background: rgba(0, 0, 0, 0.96);
     border-bottom: 1px solid var(--hairline);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
   }
   .nav__left {
     display: flex;
@@ -122,9 +120,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       padding: 0 var(--gutter);
     }
     .nav--bar {
-      background: rgba(0, 0, 0, 0.96);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
     }
     .nav__toggle {
       display: inline-flex;

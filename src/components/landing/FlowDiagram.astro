@@ -10,8 +10,7 @@ const nodes = {
 ---
 
 <section class="flow container" id="how-it-fits" aria-labelledby="flow-title">
-  <p class="eyebrow">How it fits together</p>
-  <h2 id="flow-title">The daemon owns the sockets. <span class="serif">Your code</span> owns the logic.</h2>
+  <h2 id="flow-title">The daemon owns the sockets. Your code owns the logic.</h2>
   <p class="flow__lede">PHP never holds a connection open, so a slow handler cannot block anyone else. To reach browsers from outside the worker, make one HTTP call.</p>
 
   <div class="flow__grid" role="img" aria-label="Diagram. A browser talks WebSocket to wsrvd. wsrvd talks to your PHP worker over a Unix socket. A controller or queue job sends an HTTP POST to /publish on wsrvd, which delivers it to the browsers in a room.">
@@ -48,9 +47,6 @@ const nodes = {
   }
   .flow h2 {
     max-width: 22ch;
-  }
-  .flow h2 .serif {
-    font-size: 1.08em;
   }
   .flow__lede {
     max-width: 58ch;

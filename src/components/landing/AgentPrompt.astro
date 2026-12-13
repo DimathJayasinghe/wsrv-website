@@ -1,0 +1,142 @@
+---
+// "Let your agent wire it in": the AI-agent brief on the landing page. The section list is read from the brief itself,
+// so this card cannot drift from it. Copying fetches /agent-prompt.txt, which keeps the landing HTML small.
+import Icon from '../Icon.astro';
+import { agentOneLiner, agentPrompt } from '../../data/agent-prompt';
+
+const origin = Astro.site?.href ?? '';
+const prompt = agentPrompt(origin);
+const sections = [...prompt.matchAll(/^## (\d+)\. (.+)$/gm)].map((m) => ({ n: m[1].padStart(2, '0'), title: m[2] }));
+const lines = prompt.split('\n').length;
+const oneLiner = agentOneLiner(origin);
+---
+
+<section class="ag container" id="agents" aria-labelledby="ag-title">
+  <div class="ag__copy">
+    <h2 id="ag-title" class="section-h">Let your agent wire it in.</h2>
+    <p class="ag__lede">
+      Building with an AI coding agent? Paste one prompt. It briefs the agent on what wsrv is and cannot do, has it inspect your project, pick the documented path, install it and prove it works with real output. Every command in it is quoted from the docs.
+    </p>
+    <div class="ag__cta">
+      <button class="btn btn--pill" type="button" data-agent-copy="prompt" data-url="/agent-prompt.txt" hidden>Copy the prompt</button>
+      <a class="btn btn--pill btn--quiet quiet" href="/docs/ai-agents">Read the guide <Icon name="arrow-right" size={16} /></a>
+    </div>
+    <p class="ag__alt">Or, to an agent that can fetch pages:</p>
+    <div class="ag__one">
+      <code id="agent-oneliner">{oneLiner}</code>
+      <button class="ag__copy1" type="button" data-agent-copy="text" data-target="#agent-oneliner" aria-label="Copy this instruction" hidden>Copy</button>
+    </div>
+  </div>
+
+  <figure class="ag__card" aria-label="What the prompt covers">
+    <figcaption><a href="/agent-prompt.txt">agent-prompt.txt</a><span>{lines} lines, plain text</span></figcaption>
+    <ol>
+      {sections.map((s) => <li><span class="ag__n">{s.n}</span>{s.title}</li>)}
+    </ol>
+  </figure>
+</section>
+
+<style>
+  .ag {
+    display: grid;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: center;
+    padding-block: clamp(48px, 10vh, 120px);
+  }
+  @media (min-width: 960px) {
+    .ag {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    }
+  }
+  .ag__lede {
+    max-width: 52ch;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .ag__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .ag__alt {
+    margin: 28px 0 10px;
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .ag__one {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--code-bg);
+  }
+  .ag__one code {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-2);
+    font: 13px/1.65 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .ag__copy1 {
+    flex: none;
+    padding: 5px 10px;
+    border-radius: var(--r-md);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    font-size: 12.5px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .ag__copy1:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--fg);
+  }
+  .ag__card {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .ag__card figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--faint);
+    font: 13px var(--mono);
+  }
+  .ag__card figcaption a {
+    color: var(--text-2);
+  }
+  .ag__card ol {
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+  }
+  .ag__card li {
+    display: flex;
+    gap: 16px;
+    padding: 11px 20px;
+    color: var(--text-2);
+    font-size: 15px;
+  }
+  .ag__card li + li {
+    border-top: 1px solid var(--hairline);
+  }
+  .ag__n {
+    flex: none;
+    width: 1.8em;
+    color: var(--faint);
+    font: 13px/1.7 var(--mono);
+  }
+</style>
+
+<script>
+  import '../../scripts/agent-copy.ts';
+</script>

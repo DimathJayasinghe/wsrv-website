@@ -11,9 +11,8 @@ const items = [
 ---
 
 <section class="os container" id="open-source" aria-labelledby="os-title">
-  <div class="os__card liquid-glass">
-    <p class="eyebrow">Open source, Apache-2.0</p>
-    <h2 id="os-title" class="section-h">Built in the open. <span class="serif">Come help.</span></h2>
+  <div class="os__card quiet">
+    <h2 id="os-title" class="section-h">Built in the open. Come help.</h2>
     <p class="os__lede">Small, well-bounded tasks that need no deep knowledge of the core. Open an issue first so nobody duplicates it.</p>
     <ul class="os__items">
       {
@@ -29,7 +28,7 @@ const items = [
     </ul>
     <div class="os__cta">
       <a class="btn btn--pill" href="/contribute">How to contribute <Icon name="arrow-right" size={16} /></a>
-      <a class="btn btn--pill btn--glass liquid-glass" href={site.repoUrl} rel="noopener"><Icon name="github" size={18} /> View on GitHub</a>
+      <a class="btn btn--pill btn--quiet quiet" href={site.repoUrl} rel="noopener"><Icon name="github" size={18} /> View on GitHub</a>
     </div>
   </div>
 </section>
@@ -41,10 +40,7 @@ const items = [
   .os__card {
     padding: clamp(28px, 6vw, 72px);
     border-radius: 28px;
-    background: radial-gradient(60% 80% at 50% 0%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01));
-  }
-  .os h2 :global(.serif) {
-    font-size: 1.08em;
+    background: var(--card);
   }
   .os__lede {
     max-width: 56ch;

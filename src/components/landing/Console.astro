@@ -30,7 +30,7 @@ const logs = [
 const rooms = ['room.1', 'chat.general', 'orders.updates', 'presence.lobby'];
 ---
 
-<div id="dashk" class="console liquid-glass" role="img" aria-label={`Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`}>
+<div id="dashk" class="console quiet" role="img" aria-label={`Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`}>
   <aside class="c-side">
     <div class="c-brand"><span class="c-dot"></span>wsrvd</div>
     <ul>

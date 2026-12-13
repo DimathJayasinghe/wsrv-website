@@ -10,6 +10,7 @@ const { current } = Astro.props;
 const docs = await getCollection('docs');
 const titles = new Map(docs.map((d) => [d.id, d.data.title]));
 const more = [
+  { label: 'Use wsrv with an AI agent', href: '/docs/ai-agents' },
   { label: 'Decision records (ADRs)', href: '/docs/adr' },
   { label: 'Engineering lessons', href: '/learn' },
   { label: 'Benchmarks', href: '/benchmarks' },
@@ -95,10 +96,8 @@ const here = (href: string) => (current === href || (href === '/docs/adr' && cur
     margin: 0 0 6px;
     padding: 0 12px;
     color: var(--faint);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 500;
   }
   .side ul {
     margin: 0;
