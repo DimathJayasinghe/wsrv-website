@@ -12,7 +12,7 @@ A static site: `dist/` from `npm run build` (Astro, then Pagefind indexing, then
 |---|---|
 | Framework preset | Astro |
 | Install command | `npm install` |
-| Build command | `npm run build` (never `npm run sync`; the content is committed, see below) |
+| Build command | `npm run build` (never `npm run sync`; the content is committed, see below). Pinned in `vercel.json`, so the Pagefind search index is always built |
 | Output directory | `dist` |
 | Node.js version | 22.x (`engines.node` is `>=22`) |
 | Environment variable | `SITE_URL` = the final origin, for example `https://wsrv.example.com`, with no trailing slash. Optional on Vercel: without it the build uses `VERCEL_PROJECT_PRODUCTION_URL`. Set it when a custom domain is attached |
