@@ -93,4 +93,16 @@ const syncedFrom = syncMeta ? `${syncMeta.branch ?? 'checkout'} @ ${syncMeta.com
       grid-column: 1 / -1;
     }
   }
+
+  /* touch targets: each link is a 44px row */
+  @media (max-width: 900px) {
+    .foot a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .foot__col ul {
+      gap: 0;
+    }
+  }
 </style>

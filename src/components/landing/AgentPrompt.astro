@@ -15,7 +15,7 @@ const oneLiner = agentOneLiner(origin);
   <div class="ag__copy">
     <h2 id="ag-title" class="section-h">Let your agent wire it in.</h2>
     <p class="ag__lede">
-      Building with an AI coding agent? Paste one prompt. It briefs the agent on what wsrv is and cannot do, has it inspect your project, pick the documented path, install it and prove it works with real output. Every command in it is quoted from the docs.
+      Paste one prompt into your coding agent. It inspects your project, picks the documented path, installs wsrv and shows real output that it works. Every command in it is quoted from the docs.
     </p>
     <div class="ag__cta">
       <button class="btn btn--pill" type="button" data-agent-copy="prompt" data-url="/agent-prompt.txt" hidden>Copy the prompt</button>
@@ -41,7 +41,7 @@ const oneLiner = agentOneLiner(origin);
     display: grid;
     gap: clamp(32px, 6vw, 72px);
     align-items: center;
-    padding-block: clamp(48px, 10vh, 120px);
+    padding-block: var(--section-y);
   }
   @media (min-width: 960px) {
     .ag {
@@ -134,6 +134,18 @@ const oneLiner = agentOneLiner(origin);
     width: 1.8em;
     color: var(--faint);
     font: 13px/1.7 var(--mono);
+  }
+
+  @media (max-width: 900px) {
+    .ag__copy1 {
+      min-height: 40px;
+      padding-inline: 12px;
+    }
+    .ag__card figcaption a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 </style>
 

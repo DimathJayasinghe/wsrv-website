@@ -1,6 +1,6 @@
 # Deployment (Vercel)
 
-Nothing here has been run: no repository has been created, nothing has been pushed and nothing is deployed. Each step below needs the owner's go-ahead (see "Owner decisions").
+Status (2026-12-13): the repository exists and is pushed (github.com/DimathJayasinghe/wsrv-website, branch `main`). The Vercel project is not created yet: the Vercel connector on the build machine has no grant for the team, so the project has to be created either after the owner approves that grant or by importing the repository in the Vercel dashboard (https://vercel.com/new/clone?repository-url=https://github.com/DimathJayasinghe/wsrv-website). Nothing is deployed until then.
 
 ## What gets deployed
 
@@ -15,7 +15,7 @@ A static site: `dist/` from `npm run build` (Astro, then Pagefind indexing, then
 | Build command | `npm run build` (never `npm run sync`; the content is committed, see below) |
 | Output directory | `dist` |
 | Node.js version | 22.x (`engines.node` is `>=22`) |
-| Environment variable | `SITE_URL` = the final origin, for example `https://wsrv.example.com`, with no trailing slash |
+| Environment variable | `SITE_URL` = the final origin, for example `https://wsrv.example.com`, with no trailing slash. Optional on Vercel: without it the build uses `VERCEL_PROJECT_PRODUCTION_URL`. Set it when a custom domain is attached |
 
 `SITE_URL` feeds canonical links, the sitemap, `robots.txt`, `llms.txt`, the RSS feed and the JSON-LD. Without it the build uses the placeholder `https://wsrv.example`, which must never reach production. Set it for the Production environment, and for Preview if you want preview canonicals to match (previews should normally stay un-indexed; Vercel adds `X-Robots-Tag: noindex` to preview deployments by default).
 
@@ -47,7 +47,7 @@ Vercel keeps every production deployment. Project, Deployments, choose the last 
 
 ## Owner decisions still needed before any of this runs
 
-1. The GitHub repository for this site (new repo, owner and name) and permission to create it and push.
+1. ~~The GitHub repository for this site~~ Done: `DimathJayasinghe/wsrv-website`, public.
 2. The domain or subdomain.
 3. Permission to deploy to Vercel (a Vercel account and team to deploy under).
 4. Whether to ship the hero video, and the clip (the slot is empty; the site looks finished without it).

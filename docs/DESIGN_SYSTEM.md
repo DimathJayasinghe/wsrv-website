@@ -59,6 +59,13 @@ Scale: hero h1 `clamp(48px, 7.6vw, 104px)` / 1.02; page h1 `clamp(36px, 5.2vw, 6
 - **Cards**: `--card` fill, 1px `--hairline` border, radius 12.
 - Shadows are used only on the console and menus; never on the logo.
 
+## Phones (700 px and below, ADR 0009, docs/UX_AUDIT.md)
+- Gutter 24 px (`--gutter`), 80 px between landing sections (`--section-y`), 16 px between cards.
+- Touch targets 44 px (40 px for copy buttons inside code blocks). Icons stay 20 px; the target grows, not the icon.
+- Never show a picture of a dense UI at a third of its size: replace it with the figures at reading size (the console becomes four tiles).
+- Never hide columns off to the right: tables become one labelled card per row (`data-label` from `rehypeLabelCells`, the comparison table on the landing page).
+- One primary action in the hero; the secondary one is a scroll away.
+
 ## Components
 | Component | File | Notes |
 |---|---|---|

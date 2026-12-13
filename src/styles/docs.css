@@ -134,3 +134,13 @@
     transition: none;
   }
 }
+
+/* touch targets: links in the docs footer and in the actions row are 44px tall on phones */
+@media (max-width: 900px) {
+  .docs__foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+}

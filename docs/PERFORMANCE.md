@@ -46,6 +46,19 @@ Fonts (excluded from the budget): Inter 48 KB, Inter Tight 45 KB, Instrument Ser
 | Reduced motion | No parallax or entrance animation, all words at full opacity, the console is static. |
 | JavaScript disabled | Checked on the built HTML: headline, all 34 thesis words, all three quickstart panels (stacked, copy buttons hidden) are in the static markup; `<noscript>` hides the scaled console below 1138 px. Not checked by switching JavaScript off in a browser. |
 
+## Budget re-measured (2026-12-13, after the agent prompt, cloak and reveals)
+
+| Part | gzip |
+|---|---|
+| Landing HTML (CSS is inlined in it) | 19.5 KB |
+| Landing script | 4.5 KB |
+| Agent copy script | 0.6 KB |
+| Quickstart script | 0.1 KB |
+| Hero cloak chunk (loaded after `load`, idle, and not at all for reduced motion, Save-Data or 2g) | 1.9 KB |
+| Total | 26.6 KB of the 60 KB budget (fonts and video excluded) |
+
+Mobile (360 px) layout was checked on 20 routes for horizontal overflow, touch-target size and tiny text: docs/UX_AUDIT.md.
+
 ## Known gaps
 
 - Official Lighthouse Performance score (above).

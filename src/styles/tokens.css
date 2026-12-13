@@ -32,6 +32,7 @@
   --r-lg: 12px;
   --r-xl: 16px;
   --r-pill: 999px;
+  --section-y: clamp(64px, 12vh, 140px); /* vertical padding of a landing section; adjacent sections add up, so phones get less */
 
   /* spacing (4px base) */
   --s-1: 4px;
@@ -57,7 +58,13 @@
 
 @media (max-width: 900px) {
   :root {
-    --gutter: 16px;
+    --gutter: 24px;
     --nav-h: 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --section-y: 80px;
   }
 }

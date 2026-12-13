@@ -147,6 +147,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       font-size: 16px;
     }
   }
+
+  /* touch targets: 44 x 44 at least (the icons stay 20px) */
+  @media (max-width: 900px) {
+    .nav__gh,
+    .nav__toggle {
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
 </style>
 
 <script>

@@ -164,9 +164,16 @@
 .prose .copy:hover {
   color: var(--fg);
 }
+@media (pointer: coarse), (max-width: 900px) {
+  .prose .copy {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}
 
 /* tables scroll inside the column (scripts/rehype-docs.mjs) */
 .prose .table-wrap {
+  position: relative; /* the hidden .sr-only header labels are absolutely positioned: without this they escape the clip and widen the page (/docs/php, 360px) */
   overflow-x: auto;
   border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
@@ -199,6 +206,57 @@
 .prose td code,
 .prose th code {
   white-space: nowrap;
+}
+
+/* phones: a table becomes one labelled card per row (rehypeLabelCells), so no column is hidden off to the right */
+@media (max-width: 700px) {
+  .prose .table-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .prose table,
+  .prose tbody,
+  .prose tr,
+  .prose td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .prose thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .prose tr {
+    margin: 0 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .prose td {
+    padding: 12px 16px;
+    border: 0;
+  }
+  .prose td + td {
+    border-top: 1px solid var(--hairline);
+  }
+  .prose td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .prose td code,
+  .prose th code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* blockquotes are callouts ("Status:", notes) */

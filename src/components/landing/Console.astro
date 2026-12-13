@@ -27,10 +27,26 @@ const logs = [
   { lvl: 'warn', ev: 'ip_limit', rest: 'suppressed=412' },
   { lvl: 'warn', ev: 'slow_consumer', rest: 'conn=17' },
 ];
+const label = `Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`;
 const rooms = ['room.1', 'chat.general', 'orders.updates', 'presence.lobby'];
 ---
 
-<div id="dashk" class="console quiet" role="img" aria-label={`Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`}>
+<div class="c-lite quiet" role="img" aria-label={label}>
+  <div class="c-lite__head"><b>Overview</b><span class="c-live"><span class="live-dot"></span>live</span></div>
+  <div class="c-lite__grid">
+    {
+      kpis.map((x) => (
+        <div>
+          <span class="c-lite__k">{x.k}</span>
+          <span class="c-lite__v">{x.v}</span>
+          <span class="c-lite__u">{x.u}</span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<div id="dashk" class="console quiet" role="img" aria-label={label}>
   <aside class="c-side">
     <div class="c-brand"><span class="c-dot"></span>wsrvd</div>
     <ul>

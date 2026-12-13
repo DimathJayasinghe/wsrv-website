@@ -455,3 +455,101 @@ body {
 .c-warn {
   color: var(--fg);
 }
+
+/* phones: the console is a readable block in the flow, not a scaled-down picture */
+@media (max-width: 700px) {
+  #dashwrap {
+    height: auto;
+    width: 100%;
+  }
+  .dash-in {
+    position: static;
+  }
+  .c-caption {
+    position: static;
+    margin-top: 16px;
+    font-size: 13px;
+    text-align: left;
+  }
+  #thesis {
+    padding-top: 56px;
+  }
+  /* more air in the hero: one primary button (the Quickstart is one scroll away), every line given room */
+  #copy .cta .btn--quiet {
+    display: none;
+  }
+  #copy .sub {
+    margin-top: 28px;
+    line-height: 1.6;
+  }
+  #copy .cta {
+    margin-top: 36px;
+  }
+  #copy .vibe {
+    margin-top: 28px;
+  }
+  #copy .meta {
+    margin-top: 40px;
+    gap: 10px 20px;
+  }
+}
+
+/* touch targets: the hero tag link and the prompt button are 44px tall */
+@media (max-width: 900px) {
+  #copy .tag,
+  #copy .vibe__btn {
+    min-height: 44px;
+  }
+}
+
+/* phones: the 1024px console would be a third of its size and unreadable, so the four figures are shown at reading size instead */
+.c-lite {
+  display: none;
+}
+@media (max-width: 700px) {
+  #dashk {
+    display: none;
+  }
+  .c-lite {
+    display: block;
+    padding: 20px;
+    border-radius: var(--r-xl);
+  }
+  .c-lite__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    color: var(--fg);
+    font-size: 14px;
+  }
+  .c-lite__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .c-lite__grid > div {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 16px 14px;
+    border-radius: var(--r-md);
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .c-lite__k {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .c-lite__v {
+    color: var(--fg);
+    font: 600 24px/1.2 var(--display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-lite__u {
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}

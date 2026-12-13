@@ -30,7 +30,7 @@ const verdictText = (r: (typeof rows)[number]) => {
     With 512 connections on four CPUs, wsrv handles {lo} to {hi} times the echo load of Swoole and Workerman. On a single CPU it is behind both, {behindWorkerman} and {behindSwoole} percent fewer messages, because it runs two processes. The table keeps both.
   </p>
 
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Benchmark comparison, scrolls sideways on small screens">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Benchmark comparison">
     <table>
       <thead>
         <tr>
@@ -48,9 +48,9 @@ const verdictText = (r: (typeof rows)[number]) => {
                 <small>{r.unit}{r.higherIsBetter ? ', higher is better' : ', lower is better'}</small>
               </th>
               {cols.map((c) => (
-                <td class={best(r) === c ? 'is-best' : ''}>{fmt(r.values[c], r.unit)}</td>
+                <td class={best(r) === c ? 'is-best' : ''} data-label={contenders[c].label}>{fmt(r.values[c], r.unit)}</td>
               ))}
-              <td class={`v v--${r.verdict}`}>{verdictText(r)}</td>
+              <td class={`v v--${r.verdict}`} data-label="wsrv against the best other">{verdictText(r)}</td>
             </tr>
           ))
         }
@@ -65,7 +65,7 @@ const verdictText = (r: (typeof rows)[number]) => {
 
 <style>
   .cmp {
-    padding-block: clamp(64px, 12vh, 140px);
+    padding-block: var(--section-y);
   }
   .cmp__lede {
     max-width: 62ch;
@@ -136,6 +136,71 @@ const verdictText = (r: (typeof rows)[number]) => {
   .v--behind {
     color: var(--muted);
     font-style: italic;
+  }
+  /* phones: one card per scenario, every value labelled, nothing hidden off to the right */
+  @media (max-width: 700px) {
+    .table-wrap {
+      position: relative;
+      margin-top: 32px;
+      overflow: visible;
+      border: 0;
+      background: none;
+    }
+    table,
+    tbody,
+    tr,
+    tbody th,
+    td {
+      display: block;
+    }
+    table {
+      min-width: 0;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody {
+      display: grid;
+      gap: 16px;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      background: var(--card);
+      overflow: hidden;
+    }
+    tbody th {
+      grid-column: 1 / -1;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    td {
+      padding: 16px 20px;
+      border-bottom: 0;
+      text-align: left;
+    }
+    td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 400;
+    }
+    td:last-child {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--hairline);
+    }
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: 0;
+    }
   }
   .cmp__note {
     max-width: 90ch;

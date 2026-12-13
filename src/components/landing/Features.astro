@@ -61,7 +61,7 @@ const cards = [
 
 <style>
   .feat {
-    padding-block: clamp(64px, 12vh, 140px);
+    padding-block: var(--section-y);
   }
   .feat__grid {
     display: grid;
@@ -108,13 +108,15 @@ const cards = [
   @media (max-width: 620px) {
     .feat__grid {
       grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 40px;
     }
     .feat__grid .wide {
       grid-column: auto;
     }
     .feat__grid a {
       min-height: 0;
-      padding: 22px;
+      padding: 24px;
     }
   }
 </style>

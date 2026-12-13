@@ -85,7 +85,7 @@ php artisan wsrv:echo`,
 
 <style>
   .qs {
-    padding-block: clamp(64px, 12vh, 140px);
+    padding-block: var(--section-y);
   }
   .qs__lede {
     margin: 20px 0 0;
@@ -213,6 +213,20 @@ php artisan wsrv:echo`,
   /* without JavaScript the panels stack, so separate them */
   .qs:not([data-ready]) .qs__panel {
     margin-top: 40px;
+  }
+
+  @media (max-width: 900px) {
+    .qs__tab,
+    .qs__full {
+      min-height: 44px;
+    }
+    .qs__copy {
+      min-height: 40px;
+      padding-inline: 12px;
+    }
+    .qs__more {
+      padding-block: 12px;
+    }
   }
 </style>
 
