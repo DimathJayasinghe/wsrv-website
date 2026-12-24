@@ -15,12 +15,12 @@ export const contenders: Record<Contender, { label: string; detail: string }> = 
 };
 
 export const release = {
-  version: '1.1.1',
-  date: '2026-11-30',
-  image: 'ghcr.io/dimathjayasinghe/wsrvd:1.1.1',
+  version: '1.3.0',
+  date: '2026-12-25',
+  image: 'ghcr.io/dimathjayasinghe/wsrvd:1.3.0',
   dockerHubImage: 'dimathjayasinghe/wsrvd',
   composer: 'wsrv/client',
-  source: 'CHANGELOG.md [1.1.1]',
+  source: 'CHANGELOG.md [1.3.0]',
 } as const;
 
 export const benchRun = {
@@ -135,10 +135,10 @@ const ev = <T>(value: T, source: string, asOf: string, caveat?: string): Sourced
 export const evidence = {
   autobahnCases: ev(517, 'docs/EVIDENCE.md, Correctness (Autobahn|Testsuite sections 1-7, 9, 10, 12, 13)', '2026-11-26', 'Autobahn tests the protocol, not your handler.'),
   autobahnFailed: ev(0, 'docs/EVIDENCE.md, Correctness', '2026-11-26', 'Plain and over wss://; run by hand before a release, not in CI.'),
-  fuzzTargets: ev(14, 'docs/EVIDENCE.md, Safety (libFuzzer targets)', '2026-11-26', 'Five seconds per target per change is a smoke test; longer runs are by hand.'),
+  fuzzTargets: ev(19, 'docs/EVIDENCE.md, Safety (libFuzzer targets)', '2026-12-24', 'Five seconds per target per change is a smoke test; longer runs are weekly and by hand.'),
   limitsEnforced: ev(20, 'docs/EVIDENCE.md and docs/LIMITS_AUDIT.md', '2026-11-30', 'Limits are per process and per address.'),
   lineCoveragePct: ev(92.3, 'docs/EVIDENCE.md, Correctness (tools/coverage.sh)', '2026-11-26', 'Coverage says lines ran, not that they were checked well. Measured on 1.0.'),
-  threatModelRows: ev(24, 'docs/EVIDENCE.md, Safety (SECURITY_DESIGN.md)', '2026-11-30', 'There has been no external security audit.'),
+  threatModelRows: ev(28, 'docs/EVIDENCE.md, Safety (SECURITY_DESIGN.md)', '2026-12-24', 'There has been no external security audit.'),
   tlsGrade: ev('A+', 'docs/EVIDENCE.md, Safety (testssl.sh, score 96)', '2026-11-26', 'The grade is for the configuration wsrv sets, on one date and one testssl.sh version.'),
   soakHours: ev(2, 'docs/EVIDENCE.md, Staying up (200 clients, 162 faults, 26,400 reconnects)', '2026-11-25', 'By hand, not in CI; clients were this project\'s JavaScript client.'),
 } as const;

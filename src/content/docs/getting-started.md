@@ -178,14 +178,15 @@ It is not on npm yet, and it is outside the 1.x stability promise. Options, even
 
 ## 8. Before you go to production
 
-The checklist is [DEPLOYMENT.md section 9](/docs/deployment). The six things people most often miss:
+The checklist is [DEPLOYMENT.md section 9](/docs/deployment). The things people most often miss:
 
 - **Origins.** Set `allow_origin` to your sites, and remove `allow_missing_origin` unless only non-browser clients connect.
 - **Behind a reverse proxy,** set `trusted_proxy` to the proxy so per-IP limits and logs see real clients. Without it every user looks like one address ([OPERATIONS.md](/docs/operations) section 1.2.1).
 - **TLS:** terminate it at the proxy (and give the daemon `trusted_proxy`) or give the daemon `tls_cert` and `tls_key`.
 - **Memory limit.** Set `max_buffered_bytes` to about half of the memory you give the process; the default (1 GiB) is for hosts with several GiB.
 - **Metrics and health:** `admin_port` serves `/metrics`, `/healthz`, `/readyz`. Keep it on loopback or behind a network policy, and set `admin_token_file` if a scraper reaches it over a network.
-- **Logs:** one structured line per event on stderr (in the quickstart: `docker compose logs wsrvd`); the client address appears only with `log_peer`.
+- **Logs:** one structured line per event on stderr (in the quickstart: `docker compose logs wsrvd`); the client address appears only with `log_peer`. For a log collector set `WSRVD_LOG_FORMAT=json`, and give the container Docker `max-size` and `max-file` log options: Docker's default driver never rotates ([OPERATIONS.md](/docs/operations) section 2.5).
+- **Delivery:** a message reaches a client that is connected at that moment, at most once, and nothing is stored or replayed. Design on that ([DELIVERY.md](/docs/delivery)).
 
 ## If it does not work
 

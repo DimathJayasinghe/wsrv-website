@@ -1,13 +1,13 @@
 {
-  "commit": "ec80fc3cff7e1edfba4af7f79fdfa8fe1e763f8c",
+  "commit": "702c663225dd56943856fc447b11644b0afd6717",
   "tag": null,
-  "branch": "develop",
-  "syncedAt": "2026-12-13T09:39:37.367Z",
+  "branch": "main",
+  "syncedAt": "2026-12-24T19:02:18.736Z",
   "counts": {
-    "lessons": 58,
-    "adrs": 43,
-    "docs": 23,
-    "commits": 127,
+    "lessons": 66,
+    "adrs": 47,
+    "docs": 24,
+    "commits": 161,
     "authors": 1
   },
   "lessonDates": {
@@ -68,6 +68,14 @@
     "55-a-quickstart-you-can-verify-and-claims-you-can-check": "2026-11-27",
     "56-speaking-another-protocol-without-trusting-it": "2026-11-27",
     "57-running-a-gateway-you-cannot-babysit": "2026-11-28",
-    "58-the-wake-up-that-was-already-spent": "2026-11-30"
+    "58-the-wake-up-that-was-already-spent": "2026-11-30",
+    "59-who-earns-a-slot": "2026-12-15",
+    "60-a-log-line-a-machine-can-read-and-a-peer-cannot-write": "2026-12-15",
+    "61-the-address-in-front-of-the-handshake": "2026-12-23",
+    "62-checking-a-configuration-without-starting-it": "2026-12-23",
+    "63-properties-a-fuzzer-can-check": "2026-12-24",
+    "64-a-header-the-client-helped-write": "2026-12-24",
+    "65-histograms-what-the-slow-one-percent-saw": "2026-12-24",
+    "66-a-test-that-plays-the-other-side": "2026-12-24"
   }
 }

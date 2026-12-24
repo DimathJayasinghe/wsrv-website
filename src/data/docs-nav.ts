@@ -35,6 +35,7 @@ export const docsNav: { group: DocsGroup; blurb: string; items: DocsNavItem[] }[
     group: 'Reference',
     blurb: 'Protocols, limits and the exact rules.',
     items: [
+      { slug: 'delivery', label: 'Delivery guarantees' },
       { slug: 'ipc-protocol', label: 'IPC protocol' },
       { slug: 'bindings', label: 'Bindings and the C ABI' },
       { slug: 'requirements', label: 'Requirements' },

@@ -33,16 +33,10 @@ export const roadmap: RoadmapItem[] = [
     source: 'docs/RELEASE.md',
   },
   {
-    status: 'planned',
-    title: 'Histogram metrics and a loop-lag watchdog',
-    quote: 'The histograms (`handshake_seconds`, `loop_lag_seconds`, `outbound_queue_bytes`) in OPERATIONS section 3 are planned; there is no loop-lag watchdog yet. Decision: post-1.0.',
-    source: 'docs/RELEASE.md',
-  },
-  {
     status: 'later',
-    title: 'PROXY protocol and the Forwarded header',
-    quote: 'Not yet: PROXY protocol v1/v2 and the `Forwarded` (RFC 7239) header.',
-    source: 'docs/OPERATIONS.md',
+    title: 'A loop-lag watchdog',
+    quote: 'there is no loop-lag watchdog yet',
+    source: 'docs/RELEASE.md',
   },
   {
     status: 'later',

@@ -88,3 +88,7 @@ Open (closed 2026-12-13): Vercel project creation was blocked on the connector g
 Open: no real-device and no screen-reader pass (docs/UX_AUDIT.md).
 Ruling: deployed by importing the repo in the Vercel dashboard (production https://wsrv-website.vercel.app, Hobby team), because the Vercel connector on the build machine never received the team grant — why: the owner asked to deploy and to use Chrome; the identity-verification email code was entered by the owner — if wrong: none; the project can be managed from the dashboard.
 Open: no custom domain; when one is attached set SITE_URL to it (canonicals, sitemap and the agent prompt follow).
+Ruling: release 1.3.0 (2026-12-25): synced from the wsrv `main` commit that holds the 1.3.0 tag plus the docs-only post-release commit (image tags, release date, release record), as was done for 1.1.1; the site skipped 1.2.0, so this sync covers both — if wrong: re-sync from the tag `v1.3.0`.
+Ruling: `docs/DELIVERY.md` joins the synced docs as /docs/delivery (Reference, first) — why: what is and is not promised about delivery is the first question of someone designing on wsrv — if wrong: remove the line in scripts/sync-docs.mjs and docs-nav.ts.
+Ruling: the roadmap drops "PROXY protocol and the Forwarded header" (in 1.2.0 and 1.3.0) and the histogram half of the metrics item (1.3.0); the loop-lag watchdog stays, as "Not built yet" — why: the entries said "planned" for things that exist.
+Ruling: /why takes the version from facts.ts instead of a typed "1.1.1" — why: the typed one was two releases old.

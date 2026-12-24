@@ -24,7 +24,7 @@ Static output, so Vercel needs no server settings: framework Astro, build `npm r
 ## Update the docs from the wsrv repo
 
 ```sh
-git -C ../socket checkout v1.1.1     # sync from a release tag, not from develop
+git -C ../socket checkout v1.3.0     # sync from a release tag, not from develop
 npm run sync                         # WSRV_REPO=/path/to/wsrv if it is not ../socket
 npm run check
 ```

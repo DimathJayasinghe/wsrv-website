@@ -30,6 +30,7 @@ const STATIC_MAP = [
   { src: 'docs/UPGRADING.md', collection: 'docs', slug: 'upgrading' },
   { src: 'docs/RELEASE.md', collection: 'docs', slug: 'release' },
   // docs: Reference
+  { src: 'docs/DELIVERY.md', collection: 'docs', slug: 'delivery' },
   { src: 'docs/IPC_PROTOCOL.md', collection: 'docs', slug: 'ipc-protocol' },
   { src: 'docs/BINDINGS.md', collection: 'docs', slug: 'bindings' },
   { src: 'docs/REQUIREMENTS.md', collection: 'docs', slug: 'requirements' },

@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import Icon from '../components/Icon.astro';
-import { echo, ratio, pctFewer } from '../data/facts';
+import { echo, ratio, pctFewer, release } from '../data/facts';
 
 const e4 = echo.cpu4[512];
 const e1 = echo.cpu1[512];
@@ -22,7 +22,7 @@ const faq = [
   { q: 'Do I need a PHP extension?', a: 'No. The sidecar package (composer require wsrv/client, PHP 8.2 or newer) is plain PHP that talks to the daemon over a Unix socket. The embedded mode loads the C library through FFI.' },
   { q: 'Does it work with Laravel?', a: 'Yes, two ways. A ticket-login guide with an Artisan worker, and Laravel Echo support (1.1): broadcast(), Broadcast::channel() and the stock pusher-js and laravel-echo against wsrv. The guides say what was tried by hand and what runs in CI.' },
   { q: 'How does a controller or a queue job send a message?', a: 'With one HTTP POST to the daemon\'s /publish endpoint, with a token, or with the PHP Publisher. It reaches every subscriber of a room without the job holding a connection.' },
-  { q: 'Is it production ready?', a: 'It is version 1.1.1 and stable: the IPC protocol, the C ABI and the PHP API are frozen for the 1.x line. It is also young. The project states that it has no external audit and no users at scale yet, and the evidence page says what each result does and does not show.' },
+  { q: 'Is it production ready?', a: `It is version ${release.version} and stable: the IPC protocol, the C ABI and the PHP API are frozen for the 1.x line. It is also young. The project states that it has no external audit and no users at scale yet, and the evidence page says what each result does and does not show.` },
   { q: 'What does it cost?', a: 'Nothing. It is open source under the Apache License 2.0.' },
   { q: 'Where do I report a bug or a security problem?', a: 'Bugs and questions go to the GitHub issues. Security reports follow the policy on the security page.' },
 ];

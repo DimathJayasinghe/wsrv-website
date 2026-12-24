@@ -27,9 +27,9 @@ test('Reverb has no echo figures (the Pusher protocol has no echo)', () => {
   assert.equal(echo.cpu1[64].reverb, undefined);
 });
 
-test('the release is 1.1.1 from 2026-11-30', () => {
-  assert.equal(release.version, '1.1.1');
-  assert.equal(release.date, '2026-11-30');
+test('the release is 1.3.0 from 2026-12-25', () => {
+  assert.equal(release.version, '1.3.0');
+  assert.equal(release.date, '2026-12-25');
 });
 
 test('every evidence entry names its source and date', () => {
@@ -39,7 +39,8 @@ test('every evidence entry names its source and date', () => {
   }
   assert.equal(evidence.autobahnCases.value, 517);
   assert.equal(evidence.autobahnFailed.value, 0);
-  assert.equal(evidence.fuzzTargets.value, 14);
+  assert.equal(evidence.fuzzTargets.value, 19);
+  assert.equal(evidence.threatModelRows.value, 28);
 });
 
 test('compareRows computes every ratio from the raw figures and keeps the rows where wsrv loses', () => {
