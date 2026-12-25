@@ -10,7 +10,7 @@
 | `/why`, `/about`, `/roadmap`, `/resources`, `/brand` | pages | hand-written, `facts.ts`, `roadmap.ts`, `people.ts` |
 | `/benchmarks`, `/evidence` | pages | designed header from `facts.ts` plus synced body (`src/content/pages`) |
 | `/contribute`, `/community`, `/community/<slug>` | pages | hand-written plus synced CONTRIBUTING, SECURITY, GOVERNANCE, CODE_OF_CONDUCT |
-| `/learn`, `/learn/<slug>` | lessons | synced: `src/content/lessons` (58 today) |
+| `/learn`, `/learn/<slug>` | lessons | synced: `src/content/lessons` |
 | `/blog`, `/blog/<slug>`, `/rss.xml` | blog | release sections of CHANGELOG plus a few curated lessons |
 | `/changelog` | page | CHANGELOG parsed by `src/data/changelog.ts` |
 | `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap-index.xml` | machine-readable | generated at build |

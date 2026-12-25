@@ -92,3 +92,9 @@ Ruling: release 1.3.0 (2026-12-25): synced from the wsrv `main` commit that hold
 Ruling: `docs/DELIVERY.md` joins the synced docs as /docs/delivery (Reference, first) — why: what is and is not promised about delivery is the first question of someone designing on wsrv — if wrong: remove the line in scripts/sync-docs.mjs and docs-nav.ts.
 Ruling: the roadmap drops "PROXY protocol and the Forwarded header" (in 1.2.0 and 1.3.0) and the histogram half of the metrics item (1.3.0); the loop-lag watchdog stays, as "Not built yet" — why: the entries said "planned" for things that exist.
 Ruling: /why takes the version from facts.ts instead of a typed "1.1.1" — why: the typed one was two releases old.
+Ruling: full cross-check against wsrv 1.3.0 (2026-12-25): `src/data/sources.test.ts` now compares the version, the evidence figures, every benchmark figure and the roadmap quotes from synced docs (not those from the README) with those docs — why: the site stayed on 1.1.1 through the 1.2.0 release and nothing failed — if wrong: the test names the figure and the page.
+Ruling: /benchmarks says which wsrv was measured (commit c460f79, before 1.0.0) and that the comparison was not repeated — why: the page is read next to "1.3.0" everywhere else — if wrong: change `benchRun` after a new run.
+Ruling: "Other languages work too" on the landing page becomes "PHP is the client that ships" — why: only PHP has a worker client; the agent brief already said so — if wrong: none.
+Ruling: the console illustration uses 12-digit connection numbers — why: since 1.2.0 numbering starts at a random point up to 2^40.
+Ruling: the sync's ANCHOR_FIXES map is empty — why: the one wrong anchor was fixed in the wsrv repo; the mechanism stays, it is tested.
+Open: a benchmark run on a current release (needs a quiet machine and the Swoole image); owner's call.

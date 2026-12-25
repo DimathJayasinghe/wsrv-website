@@ -29,7 +29,7 @@ export const roadmap: RoadmapItem[] = [
   {
     status: 'planned',
     title: 'Rooms in the C ABI and the embedded PHP server',
-    quote: 'The C ABI (`wsrv_publish` / `wsrv_subscribe`) and so the PHP-FFI embedded mode do not have rooms yet (ADR-0027 slice 2, planned as ABI 0.5).',
+    quote: 'The C ABI (`wsrv_publish` / `wsrv_subscribe`) and so the PHP-FFI embedded mode do not have rooms yet (ADR-0027 slice 2, planned as a later 1.x minor of the ABI).',
     source: 'docs/RELEASE.md',
   },
   {
@@ -37,6 +37,12 @@ export const roadmap: RoadmapItem[] = [
     title: 'A loop-lag watchdog',
     quote: 'there is no loop-lag watchdog yet',
     source: 'docs/RELEASE.md',
+  },
+  {
+    status: 'later',
+    title: 'Room history, and rooms shared between daemons',
+    quote: 'Optional per-room history with a sequence number and a resume point, and a way for several daemons to share rooms',
+    source: 'docs/DELIVERY.md',
   },
   {
     status: 'later',
@@ -66,6 +72,12 @@ export const roadmap: RoadmapItem[] = [
     status: 'help-wanted',
     title: 'A second language binding over the C ABI',
     quote: 'a second language over the C ABI (`include/wsrv/wsrv.h`, `examples/echo_c` is the reference consumer).',
+    source: 'CONTRIBUTING.md',
+  },
+  {
+    status: 'help-wanted',
+    title: 'A worker client in another language',
+    quote: 'a worker client for `wsrvd` in another language: `tests/conformance` checks one against a fake daemon and the real one.',
     source: 'CONTRIBUTING.md',
   },
   {

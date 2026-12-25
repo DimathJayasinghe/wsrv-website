@@ -8,13 +8,15 @@ import { repo, site } from '../data/site';
 const get = [
   { t: 'Docker image', c: `docker pull ${release.image}`, d: `Also on Docker Hub as ${release.dockerHubImage}. Linux amd64 and arm64.` },
   { t: 'PHP package', c: `composer require ${release.composer}`, d: 'PHP 8.2 or newer. The sidecar needs no extension.' },
-  { t: 'Linux binary', c: 'releases page', d: 'A checksummed wsrvd binary for Linux x86-64 and aarch64.', href: repo.releases },
+  { t: 'Linux binary', c: 'releases page', d: 'Checksummed files for Linux x86-64 and aarch64 (glibc): the wsrvd binary and the C library.', href: repo.releases },
 ];
 const examples = [
   { t: 'examples/docker', d: 'The Docker quickstart: wsrvd, a PHP worker and a browser page. Start here.' },
   { t: 'examples/host-worker', d: 'A worker on your Mac or Windows PC, the daemon in Docker.' },
   { t: 'examples/demo', d: 'A static browser page for the echo server, with no framework and no CDN.' },
   { t: 'examples/echo_c', d: 'The reference consumer of the C ABI.' },
+  { t: 'deploy/kubernetes', d: 'The reference Kubernetes manifest. CI applies it to a kind cluster.' },
+  { t: 'tests/conformance', d: 'Checks a worker client you wrote, in any language, against a fake daemon and the real one.' },
 ];
 const verify = `cosign verify ${release.dockerHubImage}:${release.version} \\
   --certificate-identity-regexp 'https://github.com/DimathJayasinghe/wsrv/\\.github/workflows/release\\.yml@refs/tags/v.*' \\

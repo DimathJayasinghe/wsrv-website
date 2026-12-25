@@ -51,6 +51,7 @@
 }
 .page .card p {
   margin: 0;
+  overflow-wrap: anywhere; /* long file names in narrow cards */
   color: var(--muted);
   font-size: 14.5px;
   line-height: 1.6;

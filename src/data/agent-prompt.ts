@@ -28,6 +28,11 @@ export const agentPromptFacts: string[] = [
   'wsrv:work',
   'ClusterPublisher',
   'trusted_proxy',
+  'client_ip_header = Forwarded',
+  'proxy_protocol_from',
+  'wsrvd --check-config',
+  'ready_requires_application',
+  'log_format = json',
   'allow_origin',
   'max_buffered_bytes',
   'tls_cert',
@@ -69,14 +74,14 @@ controller / queue job / cron --HTTP POST /publish (token)--> wsrvd
 - Authenticating the upgrade: an \`authenticate\` handler plus \`--handshake-hook=true\`. It fails closed. An origin allow-list (\`allow_origin\`) is on by default.
 - A production worker loop: \`Supervisor::forSocket(...)\` reconnects with backoff and reports a throwing handler instead of dying.
 - Laravel, two ways: your own rooms with a one-time ticket and \`wsrv:work\`; or Laravel Echo with \`broadcast(new Event)\`, \`Broadcast::channel()\`, the \`wsrv\` broadcasting driver and \`php artisan wsrv:echo\`.
-- Operations: \`admin_port\` serves \`/metrics\`, \`/healthz\` and \`/readyz\`; one structured log line per event on stderr; TLS with \`tls_cert\` and \`tls_key\`, or terminate it at a proxy.
+- Operations: \`admin_port\` serves \`/metrics\`, \`/healthz\` and \`/readyz\`; one structured log line per event on stderr (JSON with \`log_format = json\`, since 1.2); \`wsrvd --check-config\` checks a configuration without opening a socket (since 1.2); TLS with \`tls_cert\` and \`tls_key\`, or terminate it at a proxy.
 
 ## 3. Limits: read these before you commit to it
 
 - The daemon is Linux only (it is built on epoll). On macOS or Windows it runs in Docker Desktop or WSL2; the worker may run on the host over TCP, for development only (that link is not encrypted).
-- Delivery is at most once. There is no message replay after a reconnect.
+- Delivery is at most once. There is no message replay after a reconnect. What is and is not promised: {{origin}}/docs/delivery. Read it before you design anything where a lost message matters.
 - There is no built-in message backplane between nodes: several daemons need \`ClusterPublisher\`, and rooms are per daemon.
-- Workers are PHP only. No Node or Python worker client exists, and the JavaScript client is for the browser side and is not on npm.
+- Workers are PHP only. No Node or Python worker client exists (the protocol is documented for someone who wants to write one), and the JavaScript client is for the browser side and is not on npm.
 - With Laravel, one daemon serves one of the two ways (own rooms or Echo) at a time.
 - Speed: the project's benchmarks come from one laptop, and with one CPU wsrv trailed Workerman and Swoole on echo throughput. Never promise your user a speedup. Point them at {{origin}}/benchmarks.
 
@@ -126,6 +131,8 @@ Put the dev origin of the user's page where \`http://localhost:8000\` is. For ro
 wsrvd --generate-token=/run/wsrv/publish.token
 wsrvd --ipc-socket=/run/wsrv/ipc.sock --broker=true --publish-port=9200 --publish-token-file=/run/wsrv/publish.token
 \`\`\`
+
+Once the token file exists and before you start the daemon, run the start command with \`--check-config\` added: it opens nothing and prints the settings in effect, with secrets hidden, and what a start would warn about.
 
 On the Echo path, use the daemon settings and the sizing table in the Echo guide instead of these.
 
@@ -183,7 +190,8 @@ If a step fails, read the "If it does not work" table in {{origin}}/docs/getting
 ## 9. Before this goes to production (tell your user; do not configure it silently)
 
 - Origins: set \`allow_origin\` to the exact sites, and drop \`allow_missing_origin\` unless only non-browser clients connect.
-- Behind a reverse proxy, set \`trusted_proxy\` to the proxy; otherwise every user looks like one address.
+- Behind a reverse proxy, set \`trusted_proxy\` to the proxy; otherwise every user looks like one address. If the proxy writes the standard \`Forwarded\` header instead of \`X-Forwarded-For\`, also set \`client_ip_header = Forwarded\` (since 1.3). Behind a TCP load balancer, use \`proxy_protocol\` with \`proxy_protocol_from\` (since 1.2).
+- If the instance should leave the balancer while no worker is connected, set \`ready_requires_application\` (since 1.2).
 - TLS: terminate it at the proxy, or give the daemon \`tls_cert\` and \`tls_key\`.
 - Set \`max_buffered_bytes\` to about half of the memory you give the process.
 - Keep \`admin_port\` on loopback or behind a network policy, and set \`admin_token_file\` if a scraper reaches it over a network.

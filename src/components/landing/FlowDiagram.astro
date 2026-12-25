@@ -13,7 +13,7 @@ const nodes = {
   <h2 id="flow-title">The daemon owns the sockets. Your code owns the logic.</h2>
   <p class="flow__lede">PHP never holds a connection open, so a slow handler cannot block anyone else. To reach browsers from outside the worker, make one HTTP call.</p>
 
-  <div class="flow__grid" role="img" aria-label="Diagram. A browser talks WebSocket to wsrvd. wsrvd talks to your PHP worker over a Unix socket. A controller or queue job sends an HTTP POST to /publish on wsrvd, which delivers it to the browsers in a room.">
+  <div class="flow__grid" role="img" aria-label="Diagram. A browser talks WebSocket to wsrvd. wsrvd talks to your PHP worker over a Unix socket or TCP. A controller or queue job sends an HTTP POST to /publish on wsrvd, which delivers it to the browsers in a room.">
     <div class="node n-browser"><b>{nodes.browser.t}</b><span>{nodes.browser.d}</span></div>
     <div class="link l-ws"><span class="link__label">WebSocket</span><i class="pkt pkt--r"></i><i class="pkt pkt--l"></i></div>
     <div class="node n-daemon"><b>{nodes.daemon.t}</b><span>{nodes.daemon.d}</span></div>
@@ -26,7 +26,7 @@ const nodes = {
   <ul class="flow__notes">
     <li><b>Limits are the daemon's job.</b> Origin checks, per-IP and global limits and a bound on every queue and buffer sit in front of your code.</li>
     <li><b>Restarts are survivable.</b> The worker reconnects after a daemon restart, and the JavaScript client rejoins its rooms.</li>
-    <li><b>Other languages work too.</b> Anything that can call the C ABI can be the worker.</li>
+    <li><b>PHP is the client that ships.</b> The worker protocol and the C ABI are documented and stable, and a conformance suite checks a client you write in another language.</li>
   </ul>
 </section>
 

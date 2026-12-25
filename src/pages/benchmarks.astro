@@ -44,7 +44,7 @@ const charts = [
   prose={false}
 >
   <p class="callout">
-    Measured on {benchRun.env}. Read this page before you quote a number, and run the harness on your own machine: these figures compare servers on one setup, they are not a promise of capacity.
+    Measured on {benchRun.asOf} on {benchRun.env}. The wsrv measured was {benchRun.wsrvBuild}; the comparison has not been repeated on a later release. Read this page before you quote a number, and run the harness on your own machine: these figures compare servers on one setup, they are not a promise of capacity.
   </p>
   <div class="charts">
     {charts.map((c) => <BarChart {...c} />)}

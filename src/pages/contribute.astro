@@ -11,6 +11,7 @@ const ways = [
   { t: 'Fix the docs', d: 'A missing example in docs/OPERATIONS.md, a typo, a clearer error message. Docs-only pull requests skip CI.', href: repo.blob('docs/OPERATIONS.md') },
   { t: 'Write an edge-case test', d: 'Pick a row of docs/PROTOCOL_EDGE_CASES.md marked "later" and write its failing test first.', href: repo.blob('docs/PROTOCOL_EDGE_CASES.md') },
   { t: 'Add a language binding', d: 'A second language over the C ABI. examples/echo_c is the reference consumer.', href: repo.tree('examples/echo_c') },
+  { t: 'Write a worker client', d: 'wsrvd has one for PHP. tests/conformance checks one in another language against a fake daemon and the real one.', href: repo.tree('tests/conformance') },
   { t: 'Improve the tooling', d: 'A musl (Alpine) build in CI, or a macOS poller design note (an ADR first).', href: repo.tree('docs/adr') },
   { t: 'Report a bug', d: 'A clear report with the steps to repeat it is a contribution. Open an issue before starting a fix so nobody duplicates it.', href: repo.issues },
   { t: 'Rerun the benchmarks', d: 'The harness is in bench/compare. Numbers from other hardware are welcome and useful.', href: repo.tree('bench/compare') },
@@ -19,8 +20,9 @@ const verify = [
   ['Laravel versions', 'The guides were tried by hand against Laravel 13, not in CI. Other versions are untested.'],
   ['Other browsers', 'The Echo libraries were run in Chrome. Firefox and Safari were not.'],
   ['A real Mac or PC', 'CI checks the PHP client on macOS and Windows against a stand-in for the daemon; the whole path through Docker Desktop was checked on Linux.'],
-  ['Longer fuzz runs', 'Five seconds per target per change is a smoke test; longer runs are by hand.'],
-  ['Other hardware', 'The benchmarks are one laptop, small messages, no TLS.'],
+  ['Longer fuzz runs', 'Five seconds per target per change is a smoke test, and a weekly run gives each target ten minutes. Longer runs are by hand.'],
+  ['A real load balancer', 'The PROXY protocol was tested against its specification and a TLS client, not against a real AWS NLB or HAProxy.'],
+  ['Other hardware', 'The benchmarks are one laptop, small messages, no TLS, and a build from shortly before 1.0.0.'],
 ];
 ---
 

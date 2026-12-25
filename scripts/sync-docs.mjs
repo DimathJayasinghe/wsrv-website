@@ -67,7 +67,6 @@ const STATIC_MAP = [
  * Remove an entry once the wsrv repo fixes the link; the sync stays correct without it.
  */
 const ANCHOR_FIXES = {
-  'docs/BUILD_AND_TOOLING.md#dependency-policy': '7-dependency-policy', // heading is "## 7. Dependency policy"
 };
 
 export function slugForLesson(file) {

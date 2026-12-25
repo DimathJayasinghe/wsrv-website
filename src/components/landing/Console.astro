@@ -1,7 +1,7 @@
 ---
 // A 1024x620 illustration of what wsrv's metrics and logs can show. It is not a screenshot of a product
 // UI: wsrv ships metrics and logs, not a dashboard. Every figure comes from facts.ts; the caption says so.
-import { echo, fanout, memory, evidence, contenders, type Contender } from '../../data/facts';
+import { echo, fanout, memory, evidence, contenders, sampleConn, type Contender } from '../../data/facts';
 
 const nf = new Intl.NumberFormat('en-US');
 const kpis = [
@@ -23,9 +23,9 @@ const groups = [
 // Real events from docs/OPERATIONS.md and ADR 0037 (the log is one line per event: level, event, fields).
 const logs = [
   { lvl: 'info', ev: 'listening', rest: '' },
-  { lvl: 'warn', ev: 'origin_refused', rest: 'conn=17' },
+  { lvl: 'warn', ev: 'origin_refused', rest: `conn=${sampleConn}` },
   { lvl: 'warn', ev: 'ip_limit', rest: 'suppressed=412' },
-  { lvl: 'warn', ev: 'slow_consumer', rest: 'conn=17' },
+  { lvl: 'warn', ev: 'slow_consumer', rest: `conn=${sampleConn + 5}` },
 ];
 const label = `Illustration of a metrics view: echo ${nf.format(echo.cpu4[512].wsrv!.mps)} messages per second, a broadcast to 5,000 subscribers in ${fanout.cpu4[5000].wsrv.p50} milliseconds, ${memory[10000].wsrv.perConnKiB} KiB per idle connection, ${evidence.autobahnCases.value} Autobahn cases passed.`;
 const rooms = ['room.1', 'chat.general', 'orders.updates', 'presence.lobby'];

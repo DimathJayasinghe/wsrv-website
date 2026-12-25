@@ -26,7 +26,7 @@ The documentation is copied from the wsrv repository into `src/content/**` by a 
 1. Change the docs in the wsrv repo (`../socket`), never in this repo. Synced files say so in their first line.
 2. In this repo: `npm run sync`. It stops with a message if a link in a doc cannot be resolved or a document has no title. It warns when the wsrv checkout is not on a release tag.
 3. Read the diff of `src/content/**` and `src/data/sync-meta.json` (the commit it records is shown in each page's footer).
-4. `npm run check`: type check, tests, build, link check. It must pass.
+4. `npm run check`: type check, tests, build, link check. It must pass. `src/data/sources.test.ts` fails when the version, an evidence figure, a benchmark figure or a roadmap quote no longer matches the synced docs (quotes from the wsrv README are not checked: that file is not synced). It cannot judge prose: after a release, also read the changelog against `/why`, `/contribute`, `/resources`, the landing features and `src/data/agent-prompt.ts`.
 5. Commit and push. Vercel builds the push; a pull request gets a preview URL.
 
 When a number on the benchmarks or evidence pages changes, it changes in `src/data/facts.ts` first (with its `source` and `asOf` and a test), never in a page.

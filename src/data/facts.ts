@@ -29,7 +29,12 @@ export const benchRun = {
   env: 'one laptop (20 CPUs, 3.9 GB of memory), Docker Desktop, kernel 6.12.76-linuxkit, median of 3 runs, a load generator written by this project, small messages, no TLS',
   source: 'docs/BENCHMARKS.md',
   asOf: '2026-11-24',
+  /** The wsrv that was measured (BENCHMARKS.md, versions). The comparison was not repeated on a later release. */
+  wsrvBuild: 'commit c460f79, shortly before 1.0.0',
 } as const;
+
+/** A connection number for illustrations: since 1.2.0 numbering starts at a random point up to 2^40 (OPERATIONS.md 2.1). */
+export const sampleConn = 604119873231;
 
 interface EchoPoint {
   mps: number;
@@ -133,13 +138,13 @@ interface Sourced<T> {
 const ev = <T>(value: T, source: string, asOf: string, caveat?: string): Sourced<T> => ({ value, source, asOf, caveat });
 
 export const evidence = {
-  autobahnCases: ev(517, 'docs/EVIDENCE.md, Correctness (Autobahn|Testsuite sections 1-7, 9, 10, 12, 13)', '2026-11-26', 'Autobahn tests the protocol, not your handler.'),
-  autobahnFailed: ev(0, 'docs/EVIDENCE.md, Correctness', '2026-11-26', 'Plain and over wss://; run by hand before a release, not in CI.'),
+  autobahnCases: ev(517, 'docs/EVIDENCE.md, Correctness (Autobahn|Testsuite sections 1-7, 9, 10, 12, 13; re-run on the 1.3.0 sources)', '2026-12-24', 'Autobahn tests the protocol, not your handler.'),
+  autobahnFailed: ev(0, 'docs/EVIDENCE.md, Correctness', '2026-12-24', 'Plain and over wss://; run by hand before a release, not in CI.'),
   fuzzTargets: ev(19, 'docs/EVIDENCE.md, Safety (libFuzzer targets)', '2026-12-24', 'Five seconds per target per change is a smoke test; longer runs are weekly and by hand.'),
   limitsEnforced: ev(20, 'docs/EVIDENCE.md and docs/LIMITS_AUDIT.md', '2026-11-30', 'Limits are per process and per address.'),
-  lineCoveragePct: ev(92.3, 'docs/EVIDENCE.md, Correctness (tools/coverage.sh)', '2026-11-26', 'Coverage says lines ran, not that they were checked well. Measured on 1.0.'),
+  lineCoveragePct: ev(92.9, 'docs/EVIDENCE.md, Correctness (tools/coverage.sh, the 1.3.0 sources)', '2026-12-25', 'Coverage says lines ran, not that they were checked well.'),
   threatModelRows: ev(28, 'docs/EVIDENCE.md, Safety (SECURITY_DESIGN.md)', '2026-12-24', 'There has been no external security audit.'),
-  tlsGrade: ev('A+', 'docs/EVIDENCE.md, Safety (testssl.sh, score 96)', '2026-11-26', 'The grade is for the configuration wsrv sets, on one date and one testssl.sh version.'),
+  tlsGrade: ev('A+', 'docs/EVIDENCE.md, Safety (testssl.sh, score 96, repeated on this date)', '2026-12-15', 'The grade is for the configuration wsrv sets, on one date and one testssl.sh version.'),
   soakHours: ev(2, 'docs/EVIDENCE.md, Staying up (200 clients, 162 faults, 26,400 reconnects)', '2026-11-25', 'By hand, not in CI; clients were this project\'s JavaScript client.'),
 } as const;
 
